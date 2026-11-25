@@ -134,9 +134,11 @@ bitfields (edit slot, BPM / line-selector slots, invalid-slot flags) consistent 
 way the pedal does.
 
 **Note on patch dumps.** Bytes after the PTCF chunk in an 848-byte dump are stale buffer
-contents and change between reads, even when nothing was written. Equality checks
+contents and change between reads, even when nothing was written. The app's checks
 therefore compare the PTCF chunk (the first `length` bytes). An unmodified patch is still
-written back with its full original 848 bytes.
+written back with its full original 848 bytes. To compare whole dumps, as the hardware
+tests do, read the longest patch (memory 078) right before each dump: the tail is then
+deterministic.
 
 ## Adding a pedal or new effects
 

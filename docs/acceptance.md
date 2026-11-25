@@ -60,4 +60,9 @@ memory 100) are the stored patch. The rest comes from a RAM buffer that each rea
 partly overwrites, so it holds fragments of patches read earlier. Reading memory 100 after
 099 and after 005 gave 27 and 43 differing bytes respectively, all after byte 252, and
 containing pieces of "Shimmer Reverb+" and "Bomber+". The tail therefore depends on the
-pedal's read history since boot, not on what is stored, and cannot be reproduced on demand.
+pedal's read history, not on what is stored.
+
+It can be made deterministic: read the longest patch on the pedal (memory 078, 464 bytes)
+right before the dump. Two dumps of memory 100 taken this way were identical in all 848
+bytes, even with unrelated reads in between. `npm run test:hw` uses this to check full
+848-byte identity of memory 100 after the run and after a backup-file restore. Both pass.

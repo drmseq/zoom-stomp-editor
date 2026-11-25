@@ -24,10 +24,19 @@ import {
 } from '../../src/patch/ptcf';
 import { addEffect, moveEffect, rename } from '../../src/patch/ops';
 import { MS70CDRP } from '../../src/devices/ms70cdrp/profile';
+import { backupToJson, parseBackupFile } from '../../src/library/backup';
 import { toHex } from '../../src/midi/sysex';
 
 const ENABLED = process.env.ZOOM_HW === '1';
 const SCRATCH = 99; // memory 100
+/**
+ * A slot dump is always 848 bytes, but only the PTCF chunk is the stored patch: the rest is
+ * whatever an earlier read left in the pedal's transfer buffer. Reading the longest factory
+ * patch (memory 078, 464 bytes) right before a dump makes that tail deterministic, so dumps
+ * taken this way can be compared in full (verified: 0 differing bytes across unrelated reads).
+ */
+const CONDITIONING_SLOT = 77;
+const fullHex = (d: Uint8Array) => toHex(d);
 const ptcf = (d: Uint8Array) => toHex(d.subarray(0, d[4] | (d[5] << 8)));
 const settle = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 
@@ -35,12 +44,18 @@ describe.skipIf(!ENABLED)('real MS-70CDR+', () => {
   let device: ZoomDevice;
   let originalSlot = 0;
   let scratchBackup: Uint8Array;
+  let preRunDump: Uint8Array;
+  const conditionedDump = async (slot: number) => {
+    await device.readSlot(CONDITIONING_SLOT);
+    return device.readSlot(slot);
+  };
 
   beforeAll(async () => {
     device = new ZoomDevice(await openJzzTransport(), { timeoutMs: 3000 });
     await device.connect();
     originalSlot = await device.readCurrentSlot();
     scratchBackup = await device.readSlot(SCRATCH);
+    preRunDump = await conditionedDump(SCRATCH);
     await device.selectSlot(SCRATCH);
     await settle(400);
   });
@@ -116,16 +131,31 @@ describe.skipIf(!ENABLED)('real MS-70CDR+', () => {
     expect(getName(back)).toBe('HW TEST');
   });
 
-  it('stores a patch in memory 100, verifies it, and the backup restores byte-identically', async () => {
+  it('backup file → change memory 100 → restore from the file gives a byte-identical dump', async () => {
+    // 1. back up memory 100 into the real backup file format
+    const json = backupToJson({
+      device: 'MS-70CDR+',
+      createdAt: new Date().toISOString(),
+      patchLength: 848,
+      slots: [{ slot: SCRATCH, name: getName(parsePatch(scratchBackup)), data: scratchBackup }],
+    });
+    // 2. change memory 100
     const p = rename(parsePatch(await device.readCurrentPatch()), 'HW SAVE TEST');
     const data = serializePatch(p, 848);
     await device.writeSlot(SCRATCH, data);
     expect(ptcf(await device.readSlot(SCRATCH))).toBe(ptcf(data));
+    expect(ptcf(await device.readSlot(SCRATCH))).not.toBe(ptcf(scratchBackup));
+    // 3. restore from the file and compare the full 848-byte dump
+    const restoredFile = parseBackupFile(json, { device: 'MS-70CDR+', patchLength: 848, perBank: 10 });
+    await device.writeSlot(restoredFile.slots[0].slot, restoredFile.slots[0].data);
+    expect(fullHex(await conditionedDump(SCRATCH))).toBe(fullHex(preRunDump));
+  });
 
+  it('leaves memory 100 with a post-run dump byte-identical to the pre-run dump (all 848 bytes)', async () => {
     await device.writeSlot(SCRATCH, scratchBackup);
-    const restored = await device.readSlot(SCRATCH);
-    expect(ptcf(restored)).toBe(ptcf(scratchBackup));
-    expect(getName(parsePatch(restored))).toBe(getName(parsePatch(scratchBackup)));
+    await device.selectSlot(SCRATCH); // reload the stored patch, dropping the edit-buffer test edits
+    await settle(400);
+    expect(fullHex(await conditionedDump(SCRATCH))).toBe(fullHex(preRunDump));
   });
 
   it('never sent a message outside the allowlist', () => {

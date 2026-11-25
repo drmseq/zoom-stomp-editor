@@ -144,8 +144,8 @@ v1 is **done** when every box below is checked. Anything not listed (DSP meter, 
 - [x] `npm run build` succeeds with zero TypeScript errors; `npm run lint` is clean.
 - [x] `npm test` is green. It includes a PTCF parse→build byte-identical round trip for **all 101 captured fixtures** (100 slots + current patch).
 - [x] `npm run e2e` is green for these flows: connect, knob edit, toggle, change type, add, delete, reorder, save, backup, restore.
-- [x] `npm run test:hw` is green on the user's pedal. Afterwards the patch stored in slot 100 (the user's USER-001) is byte-identical to the pre-run copy.
-  - *Adjusted and explicitly approved by the user (2026-11-25):* the original wording compared the whole 848-byte dump. Only the first part of a dump (252 bytes for slot 100) is the patch. The rest is filler from the pedal's buffer that changes between reads, so the item now compares the patch itself. Result: 8/8 green; USER-001 identical.
+- [x] `npm run test:hw` is green on the user's pedal. A post-run dump of slot 100 is byte-identical to the pre-run dump.
+  - *Evidence (2026-11-25):* `test:hw` 9/9 green, including "leaves memory 100 with a post-run dump byte-identical to the pre-run dump (all 848 bytes)". Dumps are taken right after reading memory 078, the longest patch. That makes the 848-byte tail deterministic: without it, the tail holds leftovers of earlier reads (see docs/acceptance.md).
 - [x] A coverage test proves all **150** effect IDs have a map entry and a complete `effect-info` entry (all 5 fields non-empty).
 
 **On the real MS-70CDR+ (manual checklist in `docs/acceptance.md`, run once and ticked)**
@@ -154,8 +154,8 @@ v1 is **done** when every box below is checked. Anything not listed (DSP meter, 
 - [x] A knob turned on the pedal updates the browser within 1 s.
 - [x] Each of these is reflected on the pedal and survives a re-read: add (up to the 6-effect limit, with a 7th refused in the UI), delete, drag-reorder, replace type, on/off, rename, tempo.
 - [x] Save writes to the chosen slot and survives a power cycle. Overwriting a different slot asks for confirmation.
-- [x] Full backup to file → change slots → restore from the file returns those slots to byte-identical stored patches.
-  - *Adjusted and explicitly approved by the user (2026-11-25):* compares the stored patch, not the dump filler (see above). On the real pedal, memory 100 was changed and restored from the file, identical; only memory 100 was used, by agreement. Restoring three slots is covered by the e2e test.
+- [x] Full backup to file → change several slots → restore from the file returns those slots to byte-identical dumps.
+  - *Evidence (2026-11-25):* on the real pedal, `test:hw` takes a backup in the real file format, changes memory 100, restores it from the file, and gets a byte-identical 848-byte dump. Only memory 100 is used on hardware, by agreement. The browser acceptance run did the same through the Restore dialog. Restoring three slots is covered by e2e against the simulated pedal.
 - [x] Hovering or focusing any effect shows its tooltip. The chorus "compare" view lists all chorus variants.
 - [x] No forbidden SysEx is ever sent: the transport allowlist is tested, and the dev-mode MIDI log shows no rejected messages during the checklist.
 
