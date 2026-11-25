@@ -20,7 +20,7 @@
   /* text */
   --color-ink: var(--color-zinc-100);
   --color-ink-muted: var(--color-zinc-400);
-  --color-ink-faint: var(--color-zinc-500);
+  --color-ink-faint: #8b8b95; /* ≥4.4:1 on every surface (zinc-500 was 3.1–4.1:1) */
   /* lines */
   --color-line: var(--color-zinc-800);
   --color-line-strong: var(--color-zinc-700);

@@ -80,18 +80,27 @@ export function PatchList({ slots, current, dirty, loading, changed, onSelect, o
               </span>
               {changed?.[i] && (
                 <span
-                  className="size-1.5 rounded-full border border-ink-faint"
+                  className="size-2.5 shrink-0 rounded-full border-2 border-ink-muted"
                   title="Differs from the factory preset"
                   aria-label="changed from factory"
                 />
               )}
               {i === current && dirty && (
-                <span className="size-1.5 rounded-full bg-warning" title="Unsaved changes" />
+                <span className="size-2.5 shrink-0 rounded-full bg-warning" title="Unsaved changes" />
               )}
             </button>
           </li>
         ))}
       </ol>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-line px-3 py-2 text-[11px] text-ink-faint">
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full border-2 border-ink-muted" aria-hidden="true" /> changed from
+          factory
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-warning" aria-hidden="true" /> unsaved
+        </span>
+      </div>
     </nav>
   );
 }

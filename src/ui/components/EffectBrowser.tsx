@@ -49,7 +49,7 @@ function Item({
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm text-ink">{title}</span>
-            <span className="block truncate text-xs text-ink-faint">{info?.modeledAfter}</span>
+            <span className="line-clamp-2 block text-xs text-ink-faint">{info?.modeledAfter}</span>
           </span>
         </div>
       </Tooltip>

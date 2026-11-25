@@ -70,14 +70,17 @@ export function PedalCard({
       >
         <div
           className="absolute inset-0 rounded-[10px]"
-          style={{ background: color, opacity: slot.enabled ? 1 : 0.35 }}
+          style={{ background: color, opacity: slot.enabled ? 1 : 0.22 }}
           aria-hidden="true"
         />
         <div
           className="absolute inset-0 rounded-[10px] bg-gradient-to-b from-white/15 to-black/25"
           aria-hidden="true"
         />
-        <div className="relative flex w-full flex-col items-center gap-2">
+        {!slot.enabled && <div className="absolute inset-0 rounded-[10px] bg-black/45" aria-hidden="true" />}
+        <div
+          className={`relative flex w-full ${slot.enabled ? '' : 'opacity-60 saturate-50'} flex-col items-center gap-2`}
+        >
           <span
             className={`size-2.5 rounded-full border border-black/40 ${slot.enabled ? 'bg-rose-500 shadow-[0_0_8px_2px_rgba(244,63,94,0.7)]' : 'bg-zinc-700'}`}
             aria-hidden="true"

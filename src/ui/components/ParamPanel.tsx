@@ -21,7 +21,7 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
   if (!slot || slot.id === 0)
     return (
       <section
-        className="panel flex items-center justify-center p-8 text-sm text-ink-muted"
+        className="panel flex flex-1 items-center justify-center p-8 text-sm text-ink-muted"
         aria-label="Effect parameters"
       >
         Select a pedal to edit its parameters.
@@ -36,7 +36,7 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
 
   return (
     <section
-      className="panel grid min-h-0 grid-cols-1 gap-0 lg:grid-cols-[1fr_22rem]"
+      className="panel grid min-h-0 flex-1 grid-cols-1 gap-0 lg:grid-cols-[1fr_22rem]"
       aria-label={`${name} parameters`}
     >
       <div className="min-w-0 p-4">
@@ -50,23 +50,23 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
             {/* The chain runs right → left: toward the output is a step to the LEFT. */}
             <button
               type="button"
-              className="icon-btn"
+              className="btn btn-ghost h-8 px-2 text-xs"
               onClick={() => onMove(index + 1)}
               disabled={index >= count - 1}
               aria-label="Move toward output"
               title="Move toward the output (left)"
             >
-              <Icon name="chevronRight" className="rotate-180" />
+              <Icon name="arrowLeft" size={16} /> OUT
             </button>
             <button
               type="button"
-              className="icon-btn"
+              className="btn btn-ghost h-8 px-2 text-xs"
               onClick={() => onMove(index - 1)}
               disabled={index === 0}
               aria-label="Move toward input"
               title="Move toward the input (right)"
             >
-              <Icon name="chevronRight" />
+              IN <Icon name="arrowRight" size={16} />
             </button>
             <button
               type="button"
@@ -91,7 +91,7 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
           </div>
         </header>
         {params.length ? (
-          <div className="flex flex-wrap gap-x-4 gap-y-5">
+          <div className="flex flex-wrap gap-x-6 gap-y-6">
             {params.map(({ p, i }) => (
               <ParamControl
                 key={i}

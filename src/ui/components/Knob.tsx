@@ -46,7 +46,7 @@ export function Knob({
   const max = Math.max(1, param.max);
   const clamp = (v: number) => Math.max(0, Math.min(param.max, Math.round(v)));
   const angle = START + (SWEEP * value) / max;
-  const px = size === 'sm' ? 22 : 44;
+  const px = size === 'sm' ? 22 : 60;
   const c = px / 2;
   const r = c - 3;
 
@@ -109,7 +109,7 @@ export function Knob({
 
   const text = formatValue(param, value);
   return (
-    <div className="flex flex-col items-center gap-1" style={{ width: size === 'sm' ? 22 : 64 }}>
+    <div className="flex flex-col items-center gap-1" style={{ width: size === 'sm' ? 22 : 72 }}>
       <div
         role="slider"
         tabIndex={0}
@@ -118,7 +118,7 @@ export function Knob({
         aria-valuemax={param.max}
         aria-valuenow={value}
         aria-valuetext={text}
-        title={`${param.name}: ${text}`}
+        title={`${param.name}: ${text} (range ${formatValue(param, 0)}–${formatValue(param, param.max)})`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -136,7 +136,7 @@ export function Knob({
           <path
             d={arc(c, c, r, START, START + SWEEP)}
             stroke="#3f3f46"
-            strokeWidth={3}
+            strokeWidth={size === 'sm' ? 3 : 4}
             fill="none"
             strokeLinecap="round"
           />
@@ -144,7 +144,7 @@ export function Knob({
             <path
               d={arc(c, c, r, START, Math.max(START + 0.5, angle))}
               stroke={color}
-              strokeWidth={3}
+              strokeWidth={size === 'sm' ? 3 : 4}
               fill="none"
               strokeLinecap="round"
             />
@@ -166,6 +166,11 @@ export function Knob({
             {param.name}
           </span>
           <span className="max-w-full truncate font-mono text-[11px] tabular-nums text-ink">{text}</span>
+          {!param.values && (
+            <span className="font-mono text-[9px] tabular-nums text-ink-faint" aria-hidden="true">
+              {formatValue(param, 0)}–{formatValue(param, param.max)}
+            </span>
+          )}
         </>
       )}
     </div>

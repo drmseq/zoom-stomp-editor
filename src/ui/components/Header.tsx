@@ -162,7 +162,7 @@ export function Header({ onSave, onSaveAs, onBackup, onFactory, onLibrary, onTog
           aria-label="Factory"
           title="Restore memories to the factory presets"
         >
-          <Icon name="refresh" size={16} /> <span className="hidden 2xl:inline">Factory</span>
+          <Icon name="factory" size={16} /> <span className="hidden 2xl:inline">Factory</span>
         </button>
         <button
           type="button"

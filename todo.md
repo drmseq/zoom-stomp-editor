@@ -1,0 +1,2 @@
+- need a bypass buttos for all chain
+- bigger "+" area on drugging

@@ -21,6 +21,9 @@ const PATHS: Record<string, string> = {
   terminal: 'm4 17 6-6-6-6M12 19h8',
   compare: 'M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5M12 2v20',
   power: 'M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0',
+  factory: 'M3 21V10l5 3V10l5 3V10l5 3V4h3v17H3ZM7 17h2M12 17h2M17 17h1',
+  arrowLeft: 'M19 12H5m0 0 6-6m-6 6 6 6',
+  arrowRight: 'M5 12h14m0 0-6-6m6 6-6 6',
   check: 'M20 6 9 17l-5-5',
   alert: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
 };
