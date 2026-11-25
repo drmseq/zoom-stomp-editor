@@ -127,6 +127,9 @@ function Editor() {
       } else if (mod && e.key.toLowerCase() === 's') {
         e.preventDefault();
         void save();
+      } else if (!typing && !mod && !e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        store.toggleChainBypass();
       } else if (
         !typing &&
         !mod &&
@@ -211,6 +214,7 @@ function Editor() {
               overId={overId}
               onSelect={(i) => store.selectEffect(i)}
               onToggle={(i) => store.toggleEffect(i)}
+              onBypassAll={() => store.toggleChainBypass()}
               onParam={(i, pos, v) => store.setParam(i, pos, v)}
             />
             <ParamPanel

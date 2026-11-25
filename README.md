@@ -54,7 +54,7 @@ and add effects. New effects will show as "Unknown" until `effects.json` is rege
 | Save | Ctrl+S or **Save** stores it in the current memory. **▾** saves to another memory (asks before overwriting) |
 | Switch patch | Click it in the patch list. If you have unsaved edits, it asks whether to discard or save them first |
 | Compare effects | **Compare …** in the library shows every algorithm of a category side by side |
-| Reset to factory | **Factory** lists every memory as *Factory* or *Changed* (changed ones also get a small ring in the patch list). Tick the memories to reset and restore. Only those are rewritten; your settings and other memories are untouched, and each overwritten patch is copied to the library first |
+| Reset to factory | **Factory reset** lists every memory as *Factory* or *Changed* (changed ones also get a small ring in the patch list). Tick the memories to reset and restore. Only those are rewritten; your settings and other memories are untouched, and each overwritten patch is copied to the library first |
 | Back up / restore | **Backup** downloads all 100 memories (.json or .syx); restore lets you pick which patches go into which memories |
 | Keep extra patches | **Library** stores patches in the browser (IndexedDB). Overwritten memories are auto-saved there before every restore |
 

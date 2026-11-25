@@ -190,7 +190,7 @@ test('factory presets: an edited memory is put back to its factory version', asy
   await expect(page.getByText('Saved “C-D-R+” to memory 001')).toBeVisible();
   await expect(page.getByTestId('slot-0').getByLabel('changed from factory')).toBeVisible();
 
-  await page.getByRole('button', { name: /^Factory$/ }).click();
+  await page.getByRole('button', { name: /^Factory reset$/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Factory presets' });
   await expect(dialog.getByTestId('factory-summary')).toHaveText('1 memory differs from factory');
   await dialog.getByRole('button', { name: 'Restore 1 to factory…' }).click();

@@ -94,7 +94,7 @@ blocks sending non-allowlisted messages to the pedal. Don't work around that; as
   HMR can return a fresh module instance; use the window handles instead.
 - In jsdom, RTL cleanup is wired in `tests/setup.ts` (no vitest globals), along with
   ResizeObserver/PointerEvent shims and fake-indexeddb.
-- The header's Library/Factory/Backup labels collapse to icons below 1536 px. A two-row
+- The header's Library / Factory reset / Backup labels collapse to icons below 1536 px. A two-row
   header pushed the library down and broke the e2e drags at 1280 px.
 - The USB hot-plug handler (`watchAccess` in `src/state/store.ts`) drops the connection
   when the pedal disappears and reconnects about 1.5 s after it returns.

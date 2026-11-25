@@ -63,6 +63,21 @@ describe('editor ↔ simulated pedal', () => {
     expect(screen.getByTestId('pedal-2')).toHaveAttribute('aria-label', '3: Stereo Delay (off)');
   });
 
+  it('bypasses the whole chain and brings back only the effects that were on', async () => {
+    await connect(0);
+    const on = () => pedal.editPatch.effects.map((e) => e.enabled);
+    fireEvent.click(screen.getByRole('button', { name: /Stereo Delay on — toggle/ }));
+    await waitFor(() => expect(on()).toEqual([true, true, false, true]));
+    fireEvent.click(screen.getByRole('button', { name: 'Bypass all' }));
+    await waitFor(() => expect(on()).toEqual([false, false, false, false]));
+    fireEvent.click(screen.getByRole('button', { name: 'Chain bypassed' }));
+    await waitFor(() => expect(on()).toEqual([true, true, false, true]));
+    fireEvent.keyDown(document.body, { key: 'b' });
+    await waitFor(() => expect(on()).toEqual([false, false, false, false]));
+    fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
+    await waitFor(() => expect(on()).toEqual([true, true, false, true]));
+  });
+
   it('adds an effect from the library with + and refuses a 7th', async () => {
     await connect(0);
     fireEvent.click(screen.getByRole('tab', { name: /Modulation/ }));

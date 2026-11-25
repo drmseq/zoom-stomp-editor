@@ -36,7 +36,7 @@ export function SaveAsDialog({
       </label>
       <select
         id="save-target"
-        className="field w-full"
+        className="field h-80 w-full py-1 font-mono text-sm [&>option]:rounded [&>option]:px-2 [&>option]:py-1"
         value={target}
         onChange={(e) => setTarget(Number(e.target.value))}
         size={12}

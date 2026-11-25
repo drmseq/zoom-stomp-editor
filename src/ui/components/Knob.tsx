@@ -118,7 +118,7 @@ export function Knob({
         aria-valuemax={param.max}
         aria-valuenow={value}
         aria-valuetext={text}
-        title={`${param.name}: ${text} (range ${formatValue(param, 0)}–${formatValue(param, param.max)})`}
+        title={`${param.name}: ${text}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -166,11 +166,6 @@ export function Knob({
             {param.name}
           </span>
           <span className="max-w-full truncate font-mono text-[11px] tabular-nums text-ink">{text}</span>
-          {!param.values && (
-            <span className="font-mono text-[9px] tabular-nums text-ink-faint" aria-hidden="true">
-              {formatValue(param, 0)}–{formatValue(param, param.max)}
-            </span>
-          )}
         </>
       )}
     </div>

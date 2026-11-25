@@ -159,10 +159,10 @@ export function Header({ onSave, onSaveAs, onBackup, onFactory, onLibrary, onTog
           type="button"
           className="btn btn-ghost"
           onClick={onFactory}
-          aria-label="Factory"
+          aria-label="Factory reset"
           title="Restore memories to the factory presets"
         >
-          <Icon name="factory" size={16} /> <span className="hidden 2xl:inline">Factory</span>
+          <Icon name="factory" size={16} /> <span className="hidden 2xl:inline">Factory reset</span>
         </button>
         <button
           type="button"

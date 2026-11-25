@@ -65,6 +65,8 @@ export interface EditorState {
   selectEffect(index: number): void;
   setParam(index: number, position: number, value: number): void;
   toggleEffect(index: number): void;
+  /** Bypass the whole chain, or bring back the effects that were on before. */
+  toggleChainBypass(): void;
   setTempo(bpm: number): void;
   addEffect(index: number, id: number): Promise<void>;
   removeEffect(index: number): Promise<void>;
@@ -84,6 +86,7 @@ export interface EditorState {
 }
 
 let keyCounter = 0;
+let chainMask: boolean[] | null = null;
 const newKey = () => `fx${++keyCounter}`;
 const ptcfHex = (p: Patch | Uint8Array) =>
   toHex(p instanceof Uint8Array ? p.subarray(0, p[4] | (p[5] << 8)) : buildPatch(p));
@@ -447,6 +450,33 @@ export const editorStore = createStore<EditorState>()((set, get) => {
       setPatch(ops.setEnabled(patch, index, on), get().keys);
       try {
         device?.setParam(index, 0, on ? 1 : 0);
+      } catch (e) {
+        get().notify('error', (e as Error).message);
+      }
+    },
+
+    toggleChainBypass() {
+      const { patch, device } = get();
+      if (!patch) return;
+      const real = patch.effects.map((e, i) => ({ e, i })).filter(({ e }) => e.id !== 0);
+      const anyOn = real.some(({ e }) => e.enabled);
+      // Remember which effects were on, so un-bypassing restores the patch as it was.
+      let next = patch;
+      let targets: { i: number; on: boolean }[];
+      if (anyOn) {
+        chainMask = real.map(({ e }) => e.enabled);
+        targets = real.filter(({ e }) => e.enabled).map(({ i }) => ({ i, on: false }));
+      } else {
+        const mask = chainMask?.length === real.length ? chainMask : real.map(() => true);
+        targets = real.filter((_, n) => mask[n]).map(({ i }) => ({ i, on: true }));
+        chainMask = null;
+      }
+      if (!targets.length) return;
+      pushUndo();
+      for (const t of targets) next = ops.setEnabled(next, t.i, t.on);
+      setPatch(next, get().keys);
+      try {
+        for (const t of targets) device?.setParam(t.i, 0, t.on ? 1 : 0);
       } catch (e) {
         get().notify('error', (e as Error).message);
       }

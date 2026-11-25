@@ -15,6 +15,7 @@ interface Props {
   overId: string | null;
   onSelect: (i: number) => void;
   onToggle: (i: number) => void;
+  onBypassAll: () => void;
   onParam: (i: number, position: number, value: number) => void;
 }
 
@@ -95,10 +96,12 @@ export function Pedalboard({
   overId,
   onSelect,
   onToggle,
+  onBypassAll,
   onParam,
 }: Props) {
   const real = patch.effects.map((e, i) => ({ e, i, key: keys[i] })).filter(({ e }) => e.id !== 0);
   const { setNodeRef, isOver } = useDroppable({ id: BOARD_ID, disabled: dragKind !== 'lib' });
+  const anyOn = real.some(({ e }) => e.enabled);
   const full = real.length >= profile.maxEffects;
   const showGaps = dragKind === 'lib' && !full;
 
@@ -110,6 +113,18 @@ export function Pedalboard({
         isOver && real.length === 0 ? 'border-accent bg-accent/5' : 'border-line bg-surface-1'
       }`}
     >
+      {real.length > 0 && (
+        <button
+          type="button"
+          onClick={onBypassAll}
+          aria-pressed={!anyOn}
+          className={`btn absolute top-2.5 right-3 h-8 text-xs ${anyOn ? 'btn-ghost' : 'btn-secondary text-warning'}`}
+          title={anyOn ? 'Bypass every effect in the chain (B)' : 'Turn the effects back on (B)'}
+        >
+          <Icon name="power" size={15} className={anyOn ? 'text-success' : 'text-warning'} />
+          {anyOn ? 'Bypass all' : 'Chain bypassed'}
+        </button>
+      )}
       <Trash visible={dragKind === 'fx'} />
       {/* The scroll container is row-reverse too: if the chain is wider than the board it
           overflows to the LEFT (output side), so the input side and effect 1 stay in view. */}
