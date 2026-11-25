@@ -187,13 +187,14 @@ export class FakeZoomPedal implements MidiTransport {
         if (slot === this.currentSlot) this.editBuffer = new Uint8Array(data);
         return this.ack();
       }
+      case 0x28: {
+        const data = seven2eight(b.subarray(1)).subarray(0, this.patchLength);
+        if (data.length === this.patchLength) this.editBuffer = new Uint8Array(data);
+        return;
+      }
       case 0x64:
         if (b[1] === 0x13) return this.reply(this.dump([0x64, 0x12, 0x01, ...toSevenBitBytes(this.patchLength, 2)], this.editBuffer));
-        if (b[1] === 0x12) {
-          const len = fromSevenBitBytes(b.subarray(3, 5));
-          this.editBuffer = new Uint8Array(seven2eight(b.subarray(5, b.length - 5)).subarray(0, len));
-          return;
-        }
+        // Like the real MS-70CDR+ (fw 1.00), a `64 12 01` upload is silently ignored.
         if (b[1] === 0x20) {
           const slot = b[3];
           const param = b[4];

@@ -41,11 +41,18 @@ export function requestSlot(d: number, slot: number, perBank: number): Uint8Arra
   return sx(d, 0x46, 0x00, 0x00, ...toSevenBitBytes(bank, 2), ...toSevenBitBytes(program, 2));
 }
 
-/** Upload 8-bit patch data (padded to patchLength) to the pedal's edit buffer. */
+/**
+ * Upload 8-bit patch data (padded to patchLength) to the pedal's edit buffer:
+ *   F0 52 00 6E 28 <7-bit packed patch> F7
+ * (no length, no CRC). MS Plus firmware 1.00 silently ignores the `64 12 01 …` form that
+ * it uses for its own dumps; `28` is what zoom-explorer sends to MS Plus pedals.
+ */
 export function uploadCurrentPatch(d: number, data: Uint8Array, patchLength: number): Uint8Array {
-  const padded = pad(data, patchLength);
-  return sx(d, 0x64, 0x12, 0x01, ...toSevenBitBytes(padded.length, 2), ...eight2seven(padded), ...zoomCrc5(padded));
+  return sx(d, 0x28, ...eight2seven(pad(data, patchLength)));
 }
+
+/** Length of a patch of `length8` bytes after 7-bit packing. */
+export const packedLength = (length8: number) => length8 + Math.ceil(length8 / 7);
 
 /** Store 8-bit patch data (padded to patchLength) into a memory slot. */
 export function writeSlot(d: number, slot: number, perBank: number, data: Uint8Array, patchLength: number): Uint8Array {
@@ -218,10 +225,8 @@ export function isAllowedOutgoing(data: Uint8Array, d: number): boolean {
     if (slot === GLOBAL_SLOT && (param === GLOBAL_PARAM_TEMPO || param === GLOBAL_PARAM_CURRENT_EFFECT)) return true;
     return false;
   }
-  if (match(b, 0, [0x64, 0x12, 0x01]) && b.length > 10) {
-    const len8 = fromSevenBitBytes(b.subarray(3, 5));
-    return b.length === 5 + len8 + Math.ceil(len8 / 7) + 5;
-  }
+  // Edit-buffer upload: 28 + a whole 7-bit packed patch (MS Plus patches are 848 bytes → 970).
+  if (b[0] === 0x28) return b.length - 1 >= packedLength(512) && b.length - 1 <= packedLength(1024) && (b.length - 1) % 8 !== 1;
   if (match(b, 0, [0x45, 0x00, 0x00]) && b.length > 14) {
     const len8 = fromSevenBitBytes(b.subarray(7, 9));
     return b.length === 9 + len8 + Math.ceil(len8 / 7) + 5;

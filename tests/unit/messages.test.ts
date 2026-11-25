@@ -28,9 +28,12 @@ describe('message builders (golden bytes)', () => {
     expect(hex(M.setTempo(D, 120))).toBe('F0 52 00 6E 64 20 00 64 02 78 00 00 00 00 F7');
   });
 
-  it('reproduces the pedal’s own edit-buffer dump byte for byte', () => {
-    const raw = fixture('raw/current-patch.syx');
-    expect(hex(M.uploadCurrentPatch(D, fixture('current.bin'), 848))).toBe(hex(raw));
+  it('uploads the edit buffer as 28 + the same 7-bit payload the pedal uses in its own dump', () => {
+    const raw = fixture('raw/current-patch.syx'); // F0 52 00 6E 64 12 01 50 06 <970> <crc5> F7
+    const msg = M.uploadCurrentPatch(D, fixture('current.bin'), 848);
+    expect(hex(msg.subarray(0, 5))).toBe('F0 52 00 6E 28');
+    expect(msg.length).toBe(5 + 970 + 1);
+    expect(hex(msg.subarray(5, 975))).toBe(hex(raw.subarray(9, 979)));
   });
 
   it('builds a slot write with bank/program/length header and CRC', () => {
@@ -141,7 +144,8 @@ describe('outgoing allowlist', () => {
     ['other manufacturer', 'F0 41 10 42 12 F7'],
     ['data byte ≥ 0x80', 'F0 52 00 6E 64 20 00 00 02 80 00 00 00 00 F7'],
     ['missing F7', 'F0 52 00 6E 50'],
-    ['truncated patch upload', 'F0 52 00 6E 64 12 01 50 06 00 50 54 43 46 00 00 F7'],
+    ['truncated patch upload', 'F0 52 00 6E 28 00 50 54 43 46 00 00 F7'],
+    ['64 12 upload form (ignored by fw 1.00)', 'F0 52 00 6E 64 12 01 50 06 00 50 54 43 46 00 00 F7'],
     ['note on', '90 40 7F'],
     ['arbitrary CC', 'B0 07 64'],
     ['program change on channel 2', 'C1 01'],
