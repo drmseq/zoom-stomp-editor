@@ -98,6 +98,11 @@ blocks sending non-allowlisted messages to the pedal. Don't work around that; as
   ResizeObserver/PointerEvent shims and fake-indexeddb.
 - The header's Library / Factory reset / Backup labels collapse to icons below 1536 px. A two-row
   header pushed the library down and broke the e2e drags at 1280 px.
+- If the dev server reads a file mid-write it can cache an EMPTY module ("does not provide an
+  export named …", blank page). `touch` the file to make Vite re-transform it.
+- Footswitch special functions (`src/devices/footswitch.ts`): Hold Delay/Hold Reverb = hold;
+  Exciter, Kick Flanger, Loop Roll = latch/momentary via their ON/OFF param; Bomber = TRGGR
+  (input/foot); BPM = tap tempo; Line Selector = router. A unit test pins this exact list.
 - The USB hot-plug handler (`watchAccess` in `src/state/store.ts`) drops the connection
   when the pedal disappears and reconnects about 1.5 s after it returns.
 

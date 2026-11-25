@@ -6,6 +6,7 @@ import { BOARD_ID, TRASH_ID, gapId } from '../dnd';
 import { PedalCard } from './PedalCard';
 import { Icon } from './Icon';
 import { LINE_SEL_EFFECT_IDS } from '../../patch/ptcf';
+import { footswitchRole } from '../../devices/footswitch';
 
 interface Props {
   patch: Patch;
@@ -149,6 +150,7 @@ export function Pedalboard({
                 selected={selected === i}
                 router={LINE_SEL_EFFECT_IDS.includes(e.id)}
                 skipped={i > skipFrom}
+                footswitch={footswitchRole(profile, profile.effects.get(e.id), e.params)}
                 dropTarget={dragKind === 'lib' && overId === key}
                 onSelect={() => onSelect(i)}
                 onToggle={() => onToggle(i)}

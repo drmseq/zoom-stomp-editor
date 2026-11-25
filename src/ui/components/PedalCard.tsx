@@ -4,6 +4,7 @@ import type { EffectDef, EffectInfo } from '../../devices/types';
 import { isHiddenParam } from '../../devices/catalog';
 import type { EffectSlot } from '../../patch/ptcf';
 import { Knob } from './Knob';
+import type { FootswitchRole } from '../../devices/footswitch';
 import { Tooltip } from './Tooltip';
 import { EffectInfoCard } from './EffectInfoCard';
 
@@ -18,6 +19,8 @@ interface PedalCardProps {
   router?: boolean;
   /** Not heard: a Line Selector before it sends the signal straight to the output. */
   skipped?: boolean;
+  /** Special footswitch function (hold, momentary, trigger, tap), shown as a badge. */
+  footswitch?: FootswitchRole | null;
   dropTarget: boolean;
   onSelect: () => void;
   onToggle: () => void;
@@ -37,6 +40,7 @@ export function PedalCard({
   selected,
   router = false,
   skipped = false,
+  footswitch = null,
   dropTarget,
   onSelect,
   onToggle,
@@ -126,10 +130,22 @@ export function PedalCard({
                   Output
                 </span>
               </div>
+            ) : skipped ? (
+              <span className="rounded bg-black/60 px-1.5 text-[9px] leading-4 font-bold tracking-wide text-white uppercase">
+                Skipped
+              </span>
             ) : (
-              skipped && (
-                <span className="rounded bg-black/60 px-1.5 text-[9px] leading-4 font-bold tracking-wide text-white uppercase">
-                  Skipped
+              footswitch && (
+                <span
+                  className="flex items-center gap-1 rounded bg-black/60 px-1.5 text-[9px] leading-4 font-bold tracking-wide text-white uppercase"
+                  title={`Footswitch: ${footswitch.hint}`}
+                  data-testid="footswitch-badge"
+                >
+                  <svg viewBox="0 0 12 12" className="size-2.5" aria-hidden="true">
+                    <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    <circle cx="6" cy="6" r="2" fill="currentColor" />
+                  </svg>
+                  {footswitch.label}
                 </span>
               )
             )}
@@ -155,9 +171,11 @@ export function PedalCard({
                 ? slot.enabled
                   ? 'Signal goes on to the next effect. Click to send it straight to the output'
                   : 'Signal goes straight to the output; the effects after this are skipped. Click to send it to the next effect'
-                : slot.enabled
-                  ? 'On — click to bypass'
-                  : 'Bypassed — click to turn on'
+                : footswitch
+                  ? `${slot.enabled ? 'On' : 'Off'}. On the pedal: ${footswitch.hint}`
+                  : slot.enabled
+                    ? 'On — click to bypass'
+                    : 'Bypassed — click to turn on'
             }
             className="mt-1 size-10 rounded-full border-4 border-zinc-300 bg-gradient-to-b from-zinc-200 to-zinc-500 shadow-md shadow-black/40 transition-transform duration-100 active:scale-95"
           />

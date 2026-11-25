@@ -1,5 +1,7 @@
 import type { EffectDef, EffectInfo } from '../../devices/types';
 import { CATEGORY_LABEL } from '../../devices/catalog';
+import { footswitchRole } from '../../devices/footswitch';
+import { useEditor } from '../../state/store';
 
 /** The content of an effect tooltip; also used in the selected-effect panel and compare view. */
 export function EffectInfoCard({
@@ -11,6 +13,8 @@ export function EffectInfoCard({
   info?: EffectInfo;
   compact?: boolean;
 }) {
+  const profile = useEditor((s) => s.profile);
+  const fs = footswitchRole(profile, def);
   if (!info) return <p className="text-sm text-ink-muted">{def.name}</p>;
   return (
     <div className="space-y-2.5 text-sm leading-relaxed">
@@ -36,6 +40,18 @@ export function EffectInfoCard({
       </div>
       <p className="text-ink">{info.character}</p>
       <dl className="space-y-1.5">
+        {fs && (
+          <div>
+            <dt className="label-caps">Footswitch</dt>
+            <dd className="text-ink-muted">
+              {fs.kind === 'latch' || fs.kind === 'momentary'
+                ? 'Latch (toggle) or momentary (on only while pressed), set by its ON/OFF parameter.'
+                : fs.kind === 'trigger' || fs.kind === 'pick'
+                  ? 'Fires from picking or from the footswitch, set by its TRGGR parameter.'
+                  : fs.hint}
+            </dd>
+          </div>
+        )}
         <div>
           <dt className="label-caps">Best for</dt>
           <dd className="text-ink-muted">{info.bestFor}</dd>

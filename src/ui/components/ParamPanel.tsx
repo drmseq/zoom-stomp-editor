@@ -4,6 +4,7 @@ import { LINE_SEL_EFFECT_IDS, type Patch } from '../../patch/ptcf';
 import { ParamControl } from './ParamControl';
 import { EffectInfoCard } from './EffectInfoCard';
 import { Icon } from './Icon';
+import { footswitchRole } from '../../devices/footswitch';
 
 interface Props {
   patch: Patch;
@@ -34,6 +35,7 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
   const params = (def?.params ?? []).map((p, i) => ({ p, i })).filter(({ p }) => !isHiddenParam(p));
   const count = patch.effects.length;
   const router = LINE_SEL_EFFECT_IDS.includes(slot.id);
+  const fs = footswitchRole(profile, def, slot.params);
 
   return (
     <section
@@ -99,17 +101,33 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
             </button>
           </div>
         </header>
+        {fs && (
+          <p
+            className="-mt-2 mb-4 flex items-center gap-2 text-sm text-ink-muted"
+            data-testid="footswitch-role"
+          >
+            <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink uppercase">
+              Footswitch · {fs.label}
+            </span>
+            {fs.hint}
+          </p>
+        )}
         {params.length ? (
           <div className="flex flex-wrap gap-x-6 gap-y-6">
             {params.map(({ p, i }) => (
-              <ParamControl
+              <div
                 key={i}
-                param={p}
-                value={slot.params[i]}
-                onChange={(v) => onParam(i, v)}
-                color={color}
-                context={name}
-              />
+                className={fs?.param === i ? 'rounded-lg p-1 ring-1 ring-accent/60' : ''}
+                title={fs?.param === i ? 'Sets the footswitch function' : undefined}
+              >
+                <ParamControl
+                  param={p}
+                  value={slot.params[i]}
+                  onChange={(v) => onParam(i, v)}
+                  color={color}
+                  context={name}
+                />
+              </div>
             ))}
           </div>
         ) : (

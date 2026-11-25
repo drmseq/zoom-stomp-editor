@@ -60,6 +60,8 @@ export interface DeviceProfile {
   singletonEffects: number[];
   effects: Map<number, EffectDef>;
   info: Record<string, EffectInfo>;
+  /** Effects whose footswitch is special (see devices/footswitch.ts). */
+  footswitch?: { hold: number[]; tap: number[] };
   /** Factory presets for every memory (lazy-loaded; large). */
   loadFactoryBank?: () => Promise<FactoryBank>;
 }
