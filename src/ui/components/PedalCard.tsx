@@ -35,7 +35,7 @@ export function PedalCard({ id, index, slot, def, info, selected, dropTarget, on
       <div
         ref={setNodeRef}
         style={{ transform: CSS.Translate.toString(transform), transition }}
-        className={`group relative flex w-40 shrink-0 flex-col items-center rounded-xl border-2 border-black/40 p-2.5 pb-3 shadow-lg transition-[box-shadow,opacity] duration-200 select-none ${
+        className={`group relative flex w-32 shrink-0 flex-col items-center rounded-xl border-2 border-black/40 p-2.5 pb-3 shadow-lg transition-[box-shadow,opacity] duration-200 select-none ${
           isDragging ? 'z-10 opacity-30' : ''
         } shadow-black/40 ${selected ? 'outline-3 outline-offset-3 outline-accent' : ''} ${dropTarget ? 'outline-4 outline-offset-3 outline-white' : ''}`}
         data-testid={`pedal-${index}`}
@@ -63,7 +63,7 @@ export function PedalCard({ id, index, slot, def, info, selected, dropTarget, on
             ))}
           </div>
           <div className="min-h-10 w-full rounded-md bg-black/35 px-2 py-1.5 text-center">
-            <div className="text-[13px] leading-tight font-black tracking-tight text-white uppercase drop-shadow">{name}</div>
+            <div className="text-[12px] leading-tight font-black tracking-tight text-white uppercase drop-shadow">{name}</div>
           </div>
           <button
             type="button"
@@ -72,11 +72,13 @@ export function PedalCard({ id, index, slot, def, info, selected, dropTarget, on
               e.stopPropagation();
               onToggle();
             }}
-            onKeyDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
+            }}
             aria-pressed={slot.enabled}
             aria-label={`${name} ${slot.enabled ? 'on' : 'off'} — toggle`}
             title={slot.enabled ? 'On — click to bypass' : 'Bypassed — click to turn on'}
-            className="mt-1 size-11 rounded-full border-4 border-zinc-300 bg-gradient-to-b from-zinc-200 to-zinc-500 shadow-md shadow-black/40 transition-transform duration-100 active:scale-95"
+            className="mt-1 size-10 rounded-full border-4 border-zinc-300 bg-gradient-to-b from-zinc-200 to-zinc-500 shadow-md shadow-black/40 transition-transform duration-100 active:scale-95"
           />
         </div>
       </div>

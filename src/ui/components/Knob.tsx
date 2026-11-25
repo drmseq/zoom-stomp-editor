@@ -38,7 +38,7 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
   const max = Math.max(1, param.max);
   const clamp = (v: number) => Math.max(0, Math.min(param.max, Math.round(v)));
   const angle = START + (SWEEP * value) / max;
-  const px = size === 'sm' ? 30 : 44;
+  const px = size === 'sm' ? 24 : 44;
   const c = px / 2;
   const r = c - 3;
 
@@ -68,7 +68,8 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
     set(value + (e.deltaY < 0 ? 1 : -1) * Math.max(1, Math.round(max / 100)));
   };
   const onKeyDown = (e: KeyboardEvent) => {
-    e.stopPropagation(); // keys on a knob never start a pedal drag
+    // Keys on a knob must not start a pedal drag, but app shortcuts (Ctrl/Cmd+…) still bubble.
+    if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
     const big = Math.max(1, Math.round(max / 10));
     const step: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: big, PageDown: -big };
     if (e.key in step) {
@@ -85,7 +86,7 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
 
   const text = formatValue(param, value);
   return (
-    <div className="flex flex-col items-center gap-1" style={{ width: size === 'sm' ? 40 : 64 }}>
+    <div className="flex flex-col items-center gap-1" style={{ width: size === 'sm' ? 25 : 64 }}>
       <div
         role="slider"
         tabIndex={0}

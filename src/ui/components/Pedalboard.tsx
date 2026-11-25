@@ -24,12 +24,12 @@ function Gap({ index, active }: { index: number; active: boolean }) {
     <div
       ref={setNodeRef}
       data-testid={`gap-${index}`}
-      className={`relative flex h-40 shrink-0 items-center justify-center transition-all duration-150 ${active ? 'w-10' : 'w-5'}`}
+      className="relative flex h-40 w-8 shrink-0 items-center justify-center"
     >
       <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-zinc-600" aria-hidden="true" />
       {active && (
         <div
-          className={`relative flex size-8 items-center justify-center rounded-full border-2 border-dashed transition-colors ${
+          className={`relative flex size-7 items-center justify-center rounded-full border-2 border-dashed transition-colors ${
             isOver ? 'border-accent bg-accent text-accent-ink' : 'border-zinc-500 bg-surface-2 text-ink-muted'
           }`}
         >
@@ -66,7 +66,7 @@ export function Pedalboard({ patch, keys, profile, selected, dragKind, overId, o
     <section
       ref={setNodeRef}
       aria-label="Signal chain"
-      className={`relative flex min-h-64 items-center overflow-x-auto rounded-xl border px-6 py-10 transition-colors ${
+      className={`relative flex min-h-64 items-center overflow-x-auto rounded-xl border px-4 py-10 transition-colors ${
         isOver && real.length === 0 ? 'border-accent bg-accent/5' : 'border-line bg-surface-1'
       }`}
     >

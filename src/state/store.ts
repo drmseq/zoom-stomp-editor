@@ -289,17 +289,20 @@ export const editorStore = createStore<EditorState>()((set, get) => {
       if (!d || !info) return;
       const total = info.patchCount;
       set({ slotsLoading: { done: 0, total } });
-      for (let i = 0; i < total; i++) {
-        if (!force && get().slots[i]) {
-          set({ slotsLoading: { done: i + 1, total } });
-          continue;
-        }
+      // Read in small batches so the list fills progressively without re-rendering 100 times,
+      // and other edits can slip in between batches.
+      const BATCH = 10;
+      for (let start = 0; start < total; start += BATCH) {
         const ok = await run('Reading patch list', async () => {
-          const data = await d.readSlot(i);
+          const found: [number, SlotEntry][] = [];
+          for (let i = start; i < Math.min(total, start + BATCH); i++) {
+            if (!force && get().slots[i]) continue;
+            const data = await d.readSlot(i);
+            found.push([i, { name: getName(parsePatch(data)), data }]);
+          }
           const slots = [...get().slots];
-          slots[i] = { name: getName(parsePatch(data)), data };
-          set({ slots, slotsLoading: { done: i + 1, total } });
-          if (i === get().currentSlot) set({ dirty: computeDirty(get().patch, slots, i) });
+          for (const [i, e] of found) slots[i] = e;
+          set({ slots, slotsLoading: { done: Math.min(total, start + BATCH), total }, dirty: computeDirty(get().patch, slots, get().currentSlot) });
           return true;
         });
         if (!ok || get().device !== d) break;
