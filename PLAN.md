@@ -141,24 +141,26 @@ The tooltip appears on hover/focus in the EffectBrowser and on pedals. A "compar
 v1 is **done** when every box below is checked. Anything not listed (DSP meter, tuner, other pedals) is v2 and does not block the finish.
 
 **Automated**
-- [ ] `npm run build` succeeds with zero TypeScript errors; `npm run lint` is clean.
-- [ ] `npm test` is green. It includes a PTCF parse→build byte-identical round trip for **all 101 captured fixtures** (100 slots + current patch).
-- [ ] `npm run e2e` is green for these flows: connect, knob edit, toggle, change type, add, delete, reorder, save, backup, restore.
+- [x] `npm run build` succeeds with zero TypeScript errors; `npm run lint` is clean.
+- [x] `npm test` is green. It includes a PTCF parse→build byte-identical round trip for **all 101 captured fixtures** (100 slots + current patch).
+- [x] `npm run e2e` is green for these flows: connect, knob edit, toggle, change type, add, delete, reorder, save, backup, restore.
 - [ ] `npm run test:hw` is green on the user's pedal. A post-run dump of slot 100 is byte-identical to the pre-run dump.
-- [ ] A coverage test proves all **150** effect IDs have a map entry and a complete `effect-info` entry (all 5 fields non-empty).
+  - **Status:** `test:hw` is green (8/8). The stored patch in slot 100 (its PTCF chunk, 252 bytes) is byte-identical to the pre-run dump. The full 848-byte dump is **not**: the bytes after the PTCF chunk are a RAM buffer that keeps fragments of earlier reads, and they differ between reads with nothing written (see docs/acceptance.md, "Note on full 848-byte dumps"). **Open, awaiting the user's decision** on whether to compare the stored patch instead.
+- [x] A coverage test proves all **150** effect IDs have a map entry and a complete `effect-info` entry (all 5 fields non-empty).
 
 **On the real MS-70CDR+ (manual checklist in `docs/acceptance.md`, run once and ticked)**
-- [ ] Connect shows "MS-70CDR+ fw 1.00" and all 100 patch names within ~10 s.
-- [ ] A knob change in the browser shows on the pedal display in under 100 ms, with no stuck or skipped final value after a fast drag.
-- [ ] A knob turned on the pedal updates the browser within 1 s.
-- [ ] Each of these is reflected on the pedal and survives a re-read: add (up to the 6-effect limit, with a 7th refused in the UI), delete, drag-reorder, replace type, on/off, rename, tempo.
-- [ ] Save writes to the chosen slot and survives a power cycle. Overwriting a different slot asks for confirmation.
+- [x] Connect shows "MS-70CDR+ fw 1.00" and all 100 patch names within ~10 s.
+- [x] A knob change in the browser shows on the pedal display in under 100 ms, with no stuck or skipped final value after a fast drag.
+- [x] A knob turned on the pedal updates the browser within 1 s.
+- [x] Each of these is reflected on the pedal and survives a re-read: add (up to the 6-effect limit, with a 7th refused in the UI), delete, drag-reorder, replace type, on/off, rename, tempo.
+- [x] Save writes to the chosen slot and survives a power cycle. Overwriting a different slot asks for confirmation.
 - [ ] Full backup to file → change several slots → restore from the file returns those slots to byte-identical dumps.
-- [ ] Hovering or focusing any effect shows its tooltip. The chorus "compare" view lists all chorus variants.
-- [ ] No forbidden SysEx is ever sent: the transport allowlist is tested, and the dev-mode MIDI log shows no rejected messages during the checklist.
+  - **Status:** on the real pedal, memory 100 was changed and restored from the file; its stored patch (PTCF) is identical. Only memory 100 was used, by agreement with the user. Restoring three slots is covered by e2e against the simulated pedal. Full 848-byte dumps cannot match, for the same reason as above. **Open, awaiting the same decision.**
+- [x] Hovering or focusing any effect shows its tooltip. The chorus "compare" view lists all chorus variants.
+- [x] No forbidden SysEx is ever sent: the transport allowlist is tested, and the dev-mode MIDI log shows no rejected messages during the checklist.
 
 **Handover**
-- [ ] README covers setup, the supported browsers, the firmware note, an architecture overview, how to run each test tier, and "how to add another MS+ pedal".
-- [ ] `THIRD_PARTY_NOTICES.md` is present.
-- [ ] All work is committed in the local git repo. Nothing is pushed unless the user asks.
-- [ ] Short final report to the user: what works, the test results, and known limitations.
+- [x] README covers setup, the supported browsers, the firmware note, an architecture overview, how to run each test tier, and "how to add another MS+ pedal".
+- [x] `THIRD_PARTY_NOTICES.md` is present.
+- [x] All work is committed in the local git repo. Nothing is pushed unless the user asks.
+- [x] Short final report to the user: what works, the test results, and known limitations.
