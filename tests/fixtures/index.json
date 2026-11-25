@@ -1,0 +1,507 @@
+{
+ "device": "MS-70CDR+",
+ "firmware": "1.00",
+ "patchLength": 848,
+ "slots": [
+  {
+   "slot": 0,
+   "name": "C-D-R+",
+   "file": "slots/001.bin"
+  },
+  {
+   "slot": 1,
+   "name": "63 Spring     Reverb",
+   "file": "slots/002.bin"
+  },
+  {
+   "slot": 2,
+   "name": "Silky         Tape Echo",
+   "file": "slots/003.bin"
+  },
+  {
+   "slot": 3,
+   "name": "Phase Room",
+   "file": "slots/004.bin"
+  },
+  {
+   "slot": 4,
+   "name": "Shimmer       Reverb+",
+   "file": "slots/005.bin"
+  },
+  {
+   "slot": 5,
+   "name": "Long Echo",
+   "file": "slots/006.bin"
+  },
+  {
+   "slot": 6,
+   "name": "69s Vibe",
+   "file": "slots/007.bin"
+  },
+  {
+   "slot": 7,
+   "name": "Mangle Ice",
+   "file": "slots/008.bin"
+  },
+  {
+   "slot": 8,
+   "name": "LO-FI Noise",
+   "file": "slots/009.bin"
+  },
+  {
+   "slot": 9,
+   "name": "Small &       Smooth",
+   "file": "slots/010.bin"
+  },
+  {
+   "slot": 10,
+   "name": "Modulation    Delay 1&2",
+   "file": "slots/011.bin"
+  },
+  {
+   "slot": 11,
+   "name": "Pipe Organ",
+   "file": "slots/012.bin"
+  },
+  {
+   "slot": 12,
+   "name": "Pop Chorus",
+   "file": "slots/013.bin"
+  },
+  {
+   "slot": 13,
+   "name": "Deep Blue",
+   "file": "slots/014.bin"
+  },
+  {
+   "slot": 14,
+   "name": "Dual Reverb",
+   "file": "slots/015.bin"
+  },
+  {
+   "slot": 15,
+   "name": "Rotary",
+   "file": "slots/016.bin"
+  },
+  {
+   "slot": 16,
+   "name": "Stairway",
+   "file": "slots/017.bin"
+  },
+  {
+   "slot": 17,
+   "name": "Tape Echo 3",
+   "file": "slots/018.bin"
+  },
+  {
+   "slot": 18,
+   "name": "Filter Pad",
+   "file": "slots/019.bin"
+  },
+  {
+   "slot": 19,
+   "name": "BPM Sync Delay",
+   "file": "slots/020.bin"
+  },
+  {
+   "slot": 20,
+   "name": "Kick Flanger",
+   "file": "slots/021.bin"
+  },
+  {
+   "slot": 21,
+   "name": "Ambient",
+   "file": "slots/022.bin"
+  },
+  {
+   "slot": 22,
+   "name": "Chorus One",
+   "file": "slots/023.bin"
+  },
+  {
+   "slot": 23,
+   "name": "Green Chorus",
+   "file": "slots/024.bin"
+  },
+  {
+   "slot": 24,
+   "name": "Orange Tremolo",
+   "file": "slots/025.bin"
+  },
+  {
+   "slot": 25,
+   "name": "Vibrato",
+   "file": "slots/026.bin"
+  },
+  {
+   "slot": 26,
+   "name": "Swell Vibrato",
+   "file": "slots/027.bin"
+  },
+  {
+   "slot": 27,
+   "name": "Analog Chorus",
+   "file": "slots/028.bin"
+  },
+  {
+   "slot": 28,
+   "name": "BF Flanger 2",
+   "file": "slots/029.bin"
+  },
+  {
+   "slot": 29,
+   "name": "Jet Flanger",
+   "file": "slots/030.bin"
+  },
+  {
+   "slot": 30,
+   "name": "Clone Chorus",
+   "file": "slots/031.bin"
+  },
+  {
+   "slot": 31,
+   "name": "Detune",
+   "file": "slots/032.bin"
+  },
+  {
+   "slot": 32,
+   "name": "Phaser",
+   "file": "slots/033.bin"
+  },
+  {
+   "slot": 33,
+   "name": "Duo Phaser",
+   "file": "slots/034.bin"
+  },
+  {
+   "slot": 34,
+   "name": "Tremolo-Pan",
+   "file": "slots/035.bin"
+  },
+  {
+   "slot": 35,
+   "name": "Slicer",
+   "file": "slots/036.bin"
+  },
+  {
+   "slot": 36,
+   "name": "Tri Chorus",
+   "file": "slots/037.bin"
+  },
+  {
+   "slot": 37,
+   "name": "Polyphonic    Octaver",
+   "file": "slots/038.bin"
+  },
+  {
+   "slot": 38,
+   "name": "Bass Analog   Octaver",
+   "file": "slots/039.bin"
+  },
+  {
+   "slot": 39,
+   "name": "Polyphonic    Pitch Shifter",
+   "file": "slots/040.bin"
+  },
+  {
+   "slot": 40,
+   "name": "Geminos       Doubler",
+   "file": "slots/041.bin"
+  },
+  {
+   "slot": 41,
+   "name": "AC Tape Echo",
+   "file": "slots/042.bin"
+  },
+  {
+   "slot": 42,
+   "name": "Smooth Delay",
+   "file": "slots/043.bin"
+  },
+  {
+   "slot": 43,
+   "name": "Rockabilly",
+   "file": "slots/044.bin"
+  },
+  {
+   "slot": 44,
+   "name": "Digital Delay",
+   "file": "slots/045.bin"
+  },
+  {
+   "slot": 45,
+   "name": "Soft Echo",
+   "file": "slots/046.bin"
+  },
+  {
+   "slot": 46,
+   "name": "Drive Echo",
+   "file": "slots/047.bin"
+  },
+  {
+   "slot": 47,
+   "name": "Dual Delay",
+   "file": "slots/048.bin"
+  },
+  {
+   "slot": 48,
+   "name": "Trigger        Hold Delay",
+   "file": "slots/049.bin"
+  },
+  {
+   "slot": 49,
+   "name": "Drunkship",
+   "file": "slots/050.bin"
+  },
+  {
+   "slot": 50,
+   "name": "FD Spring     Reverb",
+   "file": "slots/051.bin"
+  },
+  {
+   "slot": 51,
+   "name": "Chamber Reverb",
+   "file": "slots/052.bin"
+  },
+  {
+   "slot": 52,
+   "name": "Church Reverb",
+   "file": "slots/053.bin"
+  },
+  {
+   "slot": 53,
+   "name": "Cave Reverb",
+   "file": "slots/054.bin"
+  },
+  {
+   "slot": 54,
+   "name": "Slap Back     Reverb",
+   "file": "slots/055.bin"
+  },
+  {
+   "slot": 55,
+   "name": "Gate Reverb",
+   "file": "slots/056.bin"
+  },
+  {
+   "slot": 56,
+   "name": "Long Plate",
+   "file": "slots/057.bin"
+  },
+  {
+   "slot": 57,
+   "name": "Loop Roll",
+   "file": "slots/058.bin"
+  },
+  {
+   "slot": 58,
+   "name": "Hold Delay",
+   "file": "slots/059.bin"
+  },
+  {
+   "slot": 59,
+   "name": "Hold Reverb",
+   "file": "slots/060.bin"
+  },
+  {
+   "slot": 60,
+   "name": "Higher",
+   "file": "slots/061.bin"
+  },
+  {
+   "slot": 61,
+   "name": "Guitar         Strings",
+   "file": "slots/062.bin"
+  },
+  {
+   "slot": 62,
+   "name": "Pad Guitar",
+   "file": "slots/063.bin"
+  },
+  {
+   "slot": 63,
+   "name": "Synchronized",
+   "file": "slots/064.bin"
+  },
+  {
+   "slot": 64,
+   "name": "Reverse",
+   "file": "slots/065.bin"
+  },
+  {
+   "slot": 65,
+   "name": "12 Strings",
+   "file": "slots/066.bin"
+  },
+  {
+   "slot": 66,
+   "name": "Delay & Delay",
+   "file": "slots/067.bin"
+  },
+  {
+   "slot": 67,
+   "name": "Mono Synth",
+   "file": "slots/068.bin"
+  },
+  {
+   "slot": 68,
+   "name": "Voice Reverse",
+   "file": "slots/069.bin"
+  },
+  {
+   "slot": 69,
+   "name": "Sequence      Filter",
+   "file": "slots/070.bin"
+  },
+  {
+   "slot": 70,
+   "name": "Hollywood",
+   "file": "slots/071.bin"
+  },
+  {
+   "slot": 71,
+   "name": "Monument",
+   "file": "slots/072.bin"
+  },
+  {
+   "slot": 72,
+   "name": "Robot",
+   "file": "slots/073.bin"
+  },
+  {
+   "slot": 73,
+   "name": "Magical Warp",
+   "file": "slots/074.bin"
+  },
+  {
+   "slot": 74,
+   "name": "Adamski",
+   "file": "slots/075.bin"
+  },
+  {
+   "slot": 75,
+   "name": "Ring Noise",
+   "file": "slots/076.bin"
+  },
+  {
+   "slot": 76,
+   "name": "Ducking",
+   "file": "slots/077.bin"
+  },
+  {
+   "slot": 77,
+   "name": "Eraserhead",
+   "file": "slots/078.bin"
+  },
+  {
+   "slot": 78,
+   "name": "Sound EFX",
+   "file": "slots/079.bin"
+  },
+  {
+   "slot": 79,
+   "name": "Bomber+",
+   "file": "slots/080.bin"
+  },
+  {
+   "slot": 80,
+   "name": "Empty",
+   "file": "slots/081.bin"
+  },
+  {
+   "slot": 81,
+   "name": "Empty",
+   "file": "slots/082.bin"
+  },
+  {
+   "slot": 82,
+   "name": "Empty",
+   "file": "slots/083.bin"
+  },
+  {
+   "slot": 83,
+   "name": "Empty",
+   "file": "slots/084.bin"
+  },
+  {
+   "slot": 84,
+   "name": "Empty",
+   "file": "slots/085.bin"
+  },
+  {
+   "slot": 85,
+   "name": "Empty",
+   "file": "slots/086.bin"
+  },
+  {
+   "slot": 86,
+   "name": "Empty",
+   "file": "slots/087.bin"
+  },
+  {
+   "slot": 87,
+   "name": "Empty",
+   "file": "slots/088.bin"
+  },
+  {
+   "slot": 88,
+   "name": "Empty",
+   "file": "slots/089.bin"
+  },
+  {
+   "slot": 89,
+   "name": "Empty",
+   "file": "slots/090.bin"
+  },
+  {
+   "slot": 90,
+   "name": "Empty",
+   "file": "slots/091.bin"
+  },
+  {
+   "slot": 91,
+   "name": "Empty",
+   "file": "slots/092.bin"
+  },
+  {
+   "slot": 92,
+   "name": "Empty",
+   "file": "slots/093.bin"
+  },
+  {
+   "slot": 93,
+   "name": "Empty",
+   "file": "slots/094.bin"
+  },
+  {
+   "slot": 94,
+   "name": "Empty",
+   "file": "slots/095.bin"
+  },
+  {
+   "slot": 95,
+   "name": "Empty",
+   "file": "slots/096.bin"
+  },
+  {
+   "slot": 96,
+   "name": "Empty",
+   "file": "slots/097.bin"
+  },
+  {
+   "slot": 97,
+   "name": "Empty",
+   "file": "slots/098.bin"
+  },
+  {
+   "slot": 98,
+   "name": "Empty",
+   "file": "slots/099.bin"
+  },
+  {
+   "slot": 99,
+   "name": "USER-001",
+   "file": "slots/100.bin"
+  }
+ ]
+}

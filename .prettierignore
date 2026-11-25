@@ -1,0 +1,5 @@
+reference
+dist
+pdf
+tests/fixtures
+src/devices/ms70cdrp/effects.json
