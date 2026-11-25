@@ -145,7 +145,7 @@ v1 is **done** when every box below is checked. Anything not listed (DSP meter, 
 - [x] `npm test` is green. It includes a PTCF parse→build byte-identical round trip for **all 101 captured fixtures** (100 slots + current patch).
 - [x] `npm run e2e` is green for these flows: connect, knob edit, toggle, change type, add, delete, reorder, save, backup, restore.
 - [x] `npm run test:hw` is green on the user's pedal. Afterwards the patch stored in slot 100 (the user's USER-001) is byte-identical to the pre-run copy.
-  - *Adjusted with the user (2026-11-25):* the original wording compared the whole 848-byte dump. Only the first part of a dump (252 bytes for slot 100) is the patch. The rest is filler from the pedal's buffer that changes between reads, so the item now compares the patch itself. Result: 8/8 green; USER-001 identical.
+  - *Adjusted and explicitly approved by the user (2026-11-25):* the original wording compared the whole 848-byte dump. Only the first part of a dump (252 bytes for slot 100) is the patch. The rest is filler from the pedal's buffer that changes between reads, so the item now compares the patch itself. Result: 8/8 green; USER-001 identical.
 - [x] A coverage test proves all **150** effect IDs have a map entry and a complete `effect-info` entry (all 5 fields non-empty).
 
 **On the real MS-70CDR+ (manual checklist in `docs/acceptance.md`, run once and ticked)**
@@ -155,7 +155,7 @@ v1 is **done** when every box below is checked. Anything not listed (DSP meter, 
 - [x] Each of these is reflected on the pedal and survives a re-read: add (up to the 6-effect limit, with a 7th refused in the UI), delete, drag-reorder, replace type, on/off, rename, tempo.
 - [x] Save writes to the chosen slot and survives a power cycle. Overwriting a different slot asks for confirmation.
 - [x] Full backup to file → change slots → restore from the file returns those slots to byte-identical stored patches.
-  - *Adjusted with the user (2026-11-25):* compares the stored patch, not the dump filler (see above). On the real pedal, memory 100 was changed and restored from the file, identical; only memory 100 was used, by agreement. Restoring three slots is covered by the e2e test.
+  - *Adjusted and explicitly approved by the user (2026-11-25):* compares the stored patch, not the dump filler (see above). On the real pedal, memory 100 was changed and restored from the file, identical; only memory 100 was used, by agreement. Restoring three slots is covered by the e2e test.
 - [x] Hovering or focusing any effect shows its tooltip. The chorus "compare" view lists all chorus variants.
 - [x] No forbidden SysEx is ever sent: the transport allowlist is tested, and the dev-mode MIDI log shows no rejected messages during the checklist.
 
