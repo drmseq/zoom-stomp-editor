@@ -40,7 +40,12 @@ describe('editor ↔ simulated pedal', () => {
       within(chain)
         .getAllByRole('button', { name: /^\d: / })
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['1: Line Selector', '2: Stereo Chorus', '3: Stereo Delay', '4: HD Hall Reverb']);
+    ).toEqual([
+      '1: Line Selector (to next effect)',
+      '2: Stereo Chorus',
+      '3: Stereo Delay',
+      '4: HD Hall Reverb',
+    ]);
     await waitFor(() => expect(screen.getByTestId('slot-99')).toHaveTextContent('USER-001'), {
       timeout: 5000,
     });
@@ -69,11 +74,11 @@ describe('editor ↔ simulated pedal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Stereo Delay on — toggle/ }));
     await waitFor(() => expect(on()).toEqual([true, true, false, true]));
     fireEvent.click(screen.getByRole('button', { name: 'Bypass all' }));
-    await waitFor(() => expect(on()).toEqual([false, false, false, false]));
+    await waitFor(() => expect(on()).toEqual([true, false, false, false]));
     fireEvent.click(screen.getByRole('button', { name: 'Chain bypassed' }));
     await waitFor(() => expect(on()).toEqual([true, true, false, true]));
     fireEvent.keyDown(document.body, { key: 'b' });
-    await waitFor(() => expect(on()).toEqual([false, false, false, false]));
+    await waitFor(() => expect(on()).toEqual([true, false, false, false]));
     fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
     await waitFor(() => expect(on()).toEqual([true, true, false, true]));
   });
@@ -82,13 +87,25 @@ describe('editor ↔ simulated pedal', () => {
     await connect(0);
     const on = () => pedal.editPatch.effects.map((e) => e.enabled);
     fireEvent.click(screen.getByRole('button', { name: 'Bypass all' }));
-    await waitFor(() => expect(on()).toEqual([false, false, false, false]));
-    fireEvent.click(screen.getByRole('button', { name: /Line Selector off — toggle/ }));
+    // Line Selector (slot 1) is a router, not an effect: bypass-all leaves it alone.
     await waitFor(() => expect(on()).toEqual([true, false, false, false]));
+    fireEvent.click(screen.getByRole('button', { name: /Stereo Delay off — toggle/ }));
+    await waitFor(() => expect(on()).toEqual([true, false, true, false]));
     fireEvent.click(screen.getByRole('button', { name: 'Bypass all' }));
-    await waitFor(() => expect(on()).toEqual([false, false, false, false]));
+    await waitFor(() => expect(on()).toEqual([true, false, false, false]));
     fireEvent.click(screen.getByRole('button', { name: 'Chain bypassed' }));
     await waitFor(() => expect(on()).toEqual([true, true, true, true]));
+  });
+
+  it('shows Line Selector as a router and greys out the effects it skips', async () => {
+    await connect(0);
+    fireEvent.click(screen.getByRole('button', { name: /Line Selector to next effect — toggle/ }));
+    await waitFor(() => expect(pedal.editPatch.effects[0].enabled).toBe(false));
+    expect(screen.getByRole('button', { name: /Line Selector to output — toggle/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '4: HD Hall Reverb (skipped by Line Selector)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1: Line Selector (to output)' })).toBeInTheDocument();
   });
 
   it('adds an effect from the library with + and refuses a 7th', async () => {

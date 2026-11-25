@@ -1,6 +1,6 @@
 import type { DeviceProfile } from '../../devices/types';
 import { idHex, isHiddenParam } from '../../devices/catalog';
-import type { Patch } from '../../patch/ptcf';
+import { LINE_SEL_EFFECT_IDS, type Patch } from '../../patch/ptcf';
 import { ParamControl } from './ParamControl';
 import { EffectInfoCard } from './EffectInfoCard';
 import { Icon } from './Icon';
@@ -33,6 +33,7 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
   const name = info?.title ?? def?.name ?? 'Unknown effect';
   const params = (def?.params ?? []).map((p, i) => ({ p, i })).filter(({ p }) => !isHiddenParam(p));
   const count = patch.effects.length;
+  const router = LINE_SEL_EFFECT_IDS.includes(slot.id);
 
   return (
     <section
@@ -73,11 +74,19 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
               role="switch"
               aria-checked={slot.enabled}
               onClick={onToggle}
-              className={`btn h-8 ${slot.enabled ? 'btn-secondary' : 'btn-ghost'}`}
-              title="Bypass on/off"
+              className={`btn h-8 ${slot.enabled || router ? 'btn-secondary' : 'btn-ghost'}`}
+              title={
+                router
+                  ? 'Line Selector cannot be bypassed: it sends the signal to the next effect or straight to the output'
+                  : 'Bypass on/off'
+              }
             >
-              <Icon name="power" size={16} className={slot.enabled ? 'text-success' : 'text-ink-faint'} />
-              {slot.enabled ? 'On' : 'Bypassed'}
+              <Icon
+                name={router ? 'swap' : 'power'}
+                size={16}
+                className={router ? 'text-accent' : slot.enabled ? 'text-success' : 'text-ink-faint'}
+              />
+              {router ? (slot.enabled ? 'To next effect' : 'To output') : slot.enabled ? 'On' : 'Bypassed'}
             </button>
             <button
               type="button"

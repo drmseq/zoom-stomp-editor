@@ -62,6 +62,8 @@ Header `F0 52 00 6E …`. Every outgoing message must pass `isAllowedOutgoing()`
 - PTCF/EDTB/PRM2 layout: see the header comment in `src/patch/ptcf.ts`. `parsePatch` keeps
   every unknown byte, so `buildPatch(parsePatch(x))` reproduces all 101 fixtures exactly.
   Patch edits must go through `src/patch/ops.ts`, which keeps the PRM2 bitfields consistent.
+- Line Selector is a router, not an effect: its on/off bit means NEXT EFFECT (on) / OUTPUT (off,
+  every effect after it is skipped). The pedal cannot bypass it, so Bypass all skips it.
 - Limits: max 6 effects; only one BPM (`07000ff0`) and one LineSel (`07000f00`) per patch;
   tempo 40–250. There is no DSP-cost data. The pedal shows PROCESS OVERFLOW itself.
 

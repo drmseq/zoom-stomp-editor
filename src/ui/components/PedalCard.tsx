@@ -14,6 +14,10 @@ interface PedalCardProps {
   def: EffectDef | undefined;
   info: EffectInfo | undefined;
   selected: boolean;
+  /** Line Selector: the footswitch routes (next effect / output) instead of bypassing. */
+  router?: boolean;
+  /** Not heard: a Line Selector before it sends the signal straight to the output. */
+  skipped?: boolean;
   dropTarget: boolean;
   onSelect: () => void;
   onToggle: () => void;
@@ -31,6 +35,8 @@ export function PedalCard({
   def,
   info,
   selected,
+  router = false,
+  skipped = false,
   dropTarget,
   onSelect,
   onToggle,
@@ -42,6 +48,7 @@ export function PedalCard({
     .map((p, i) => ({ p, i }))
     .filter(({ p }) => !isHiddenParam(p))
     .slice(0, 4);
+  const dark = (!slot.enabled && !router) || skipped;
   const name = info?.title ?? def?.name ?? `Unknown 0x${slot.id.toString(16)}`;
 
   return (
@@ -60,7 +67,7 @@ export function PedalCard({
         {...attributes}
         {...listeners}
         aria-roledescription="effect pedal"
-        aria-label={`${index + 1}: ${name}${slot.enabled ? '' : ' (off)'}`}
+        aria-label={`${index + 1}: ${name}${router ? (slot.enabled ? ' (to next effect)' : ' (to output)') : slot.enabled ? '' : ' (off)'}${skipped ? ' (skipped by Line Selector)' : ''}`}
         onClick={onSelect}
         onKeyDown={(e) => {
           listeners?.onKeyDown?.(e);
@@ -70,16 +77,16 @@ export function PedalCard({
       >
         <div
           className="absolute inset-0 rounded-[10px]"
-          style={{ background: color, opacity: slot.enabled ? 1 : 0.22 }}
+          style={{ background: color, opacity: dark ? 0.22 : 1 }}
           aria-hidden="true"
         />
         <div
           className="absolute inset-0 rounded-[10px] bg-gradient-to-b from-white/15 to-black/25"
           aria-hidden="true"
         />
-        {!slot.enabled && <div className="absolute inset-0 rounded-[10px] bg-black/45" aria-hidden="true" />}
+        {dark && <div className="absolute inset-0 rounded-[10px] bg-black/45" aria-hidden="true" />}
         <div
-          className={`relative flex w-full ${slot.enabled ? '' : 'opacity-60 saturate-50'} flex-col items-center gap-2`}
+          className={`relative flex w-full ${dark ? 'opacity-60 saturate-50' : ''} flex-col items-center gap-2`}
         >
           <span
             className={`size-2.5 rounded-full border border-black/40 ${slot.enabled ? 'bg-rose-500 shadow-[0_0_8px_2px_rgba(244,63,94,0.7)]' : 'bg-zinc-700'}`}
@@ -104,6 +111,24 @@ export function PedalCard({
               {name}
             </div>
           </div>
+          {router && (
+            <div
+              className="grid w-full grid-rows-2 overflow-hidden rounded-md border border-black/40 text-center text-[9px] leading-4 font-bold tracking-wide uppercase"
+              aria-hidden="true"
+            >
+              <span className={slot.enabled ? 'bg-black/70 text-white' : 'bg-black/15 text-black/50'}>
+                Next effect
+              </span>
+              <span className={!slot.enabled ? 'bg-black/70 text-white' : 'bg-black/15 text-black/50'}>
+                Output
+              </span>
+            </div>
+          )}
+          {skipped && (
+            <span className="rounded bg-black/60 px-1.5 text-[9px] leading-4 font-bold tracking-wide text-white uppercase">
+              Skipped
+            </span>
+          )}
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
@@ -115,8 +140,20 @@ export function PedalCard({
               if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
             }}
             aria-pressed={slot.enabled}
-            aria-label={`${name} ${slot.enabled ? 'on' : 'off'} — toggle`}
-            title={slot.enabled ? 'On — click to bypass' : 'Bypassed — click to turn on'}
+            aria-label={
+              router
+                ? `${name} to ${slot.enabled ? 'next effect' : 'output'} — toggle`
+                : `${name} ${slot.enabled ? 'on' : 'off'} — toggle`
+            }
+            title={
+              router
+                ? slot.enabled
+                  ? 'Signal goes on to the next effect. Click to send it straight to the output'
+                  : 'Signal goes straight to the output; the effects after this are skipped. Click to send it to the next effect'
+                : slot.enabled
+                  ? 'On — click to bypass'
+                  : 'Bypassed — click to turn on'
+            }
             className="mt-1 size-10 rounded-full border-4 border-zinc-300 bg-gradient-to-b from-zinc-200 to-zinc-500 shadow-md shadow-black/40 transition-transform duration-100 active:scale-95"
           />
         </div>

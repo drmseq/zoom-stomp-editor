@@ -11,7 +11,15 @@ import { ZOOM_PORT_PATTERN, openWebMidiTransport, type MidiTransport } from '../
 import { MS70CDRP } from '../devices/ms70cdrp/profile';
 import type { DeviceProfile, FactoryBank } from '../devices/types';
 import * as ops from '../patch/ops';
-import { buildPatch, getEditSlot, getName, parsePatch, serializePatch, type Patch } from '../patch/ptcf';
+import {
+  buildPatch,
+  getEditSlot,
+  getName,
+  parsePatch,
+  serializePatch,
+  type Patch,
+  LINE_SEL_EFFECT_IDS,
+} from '../patch/ptcf';
 import { toHex } from '../midi/sysex';
 import { type Backup } from '../library/backup';
 import { saveToLibrary, type LibraryEntry } from '../library/localLibrary';
@@ -458,7 +466,10 @@ export const editorStore = createStore<EditorState>()((set, get) => {
     toggleChainBypass() {
       const { patch, device, keys } = get();
       if (!patch) return;
-      const real = patch.effects.map((e, i) => ({ e, i, key: keys[i] })).filter(({ e }) => e.id !== 0);
+      // Line Selector is a router, not an effect: the pedal can't bypass it, so leave it alone.
+      const real = patch.effects
+        .map((e, i) => ({ e, i, key: keys[i] }))
+        .filter(({ e }) => e.id !== 0 && !LINE_SEL_EFFECT_IDS.includes(e.id));
       const anyOn = real.some(({ e }) => e.enabled);
       // Remember which effects to bring back (by pedal key, so reorders don't confuse it).
       // Re-bypassing after turning a few pedals back on by hand ADDS them to the set

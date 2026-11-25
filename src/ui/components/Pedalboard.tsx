@@ -5,6 +5,7 @@ import type { Patch } from '../../patch/ptcf';
 import { BOARD_ID, TRASH_ID, gapId } from '../dnd';
 import { PedalCard } from './PedalCard';
 import { Icon } from './Icon';
+import { LINE_SEL_EFFECT_IDS } from '../../patch/ptcf';
 
 interface Props {
   patch: Patch;
@@ -101,7 +102,12 @@ export function Pedalboard({
 }: Props) {
   const real = patch.effects.map((e, i) => ({ e, i, key: keys[i] })).filter(({ e }) => e.id !== 0);
   const { setNodeRef, isOver } = useDroppable({ id: BOARD_ID, disabled: dragKind !== 'lib' });
-  const anyOn = real.some(({ e }) => e.enabled);
+  const effects = real.filter(({ e }) => !LINE_SEL_EFFECT_IDS.includes(e.id));
+  const anyOn = effects.some(({ e }) => e.enabled);
+  // Line Selector switched to OUTPUT sends its input straight to the jacks: every effect
+  // after it (to its left) is skipped.
+  const lineSel = real.find(({ e }) => LINE_SEL_EFFECT_IDS.includes(e.id));
+  const skipFrom = lineSel && !lineSel.e.enabled ? lineSel.i : Infinity;
   const full = real.length >= profile.maxEffects;
   const showGaps = dragKind === 'lib' && !full;
 
@@ -113,7 +119,7 @@ export function Pedalboard({
         isOver && real.length === 0 ? 'border-accent bg-accent/5' : 'border-line bg-surface-1'
       }`}
     >
-      {real.length > 0 && (
+      {effects.length > 0 && (
         <button
           type="button"
           onClick={onBypassAll}
@@ -141,6 +147,8 @@ export function Pedalboard({
                 def={profile.effects.get(e.id)}
                 info={profile.info[e.id.toString(16).padStart(8, '0')]}
                 selected={selected === i}
+                router={LINE_SEL_EFFECT_IDS.includes(e.id)}
+                skipped={i > skipFrom}
                 dropTarget={dragKind === 'lib' && overId === key}
                 onSelect={() => onSelect(i)}
                 onToggle={() => onToggle(i)}
