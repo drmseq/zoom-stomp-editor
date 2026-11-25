@@ -46,7 +46,7 @@ export function Knob({
   const max = Math.max(1, param.max);
   const clamp = (v: number) => Math.max(0, Math.min(param.max, Math.round(v)));
   const angle = START + (SWEEP * value) / max;
-  const px = size === 'sm' ? 24 : 44;
+  const px = size === 'sm' ? 22 : 44;
   const c = px / 2;
   const r = c - 3;
 
@@ -109,7 +109,7 @@ export function Knob({
 
   const text = formatValue(param, value);
   return (
-    <div className="flex flex-col items-center gap-1" style={{ width: size === 'sm' ? 25 : 64 }}>
+    <div className="flex flex-col items-center gap-1" style={{ width: size === 'sm' ? 22 : 64 }}>
       <div
         role="slider"
         tabIndex={0}

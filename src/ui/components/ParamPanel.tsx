@@ -47,23 +47,24 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
             slot {index + 1}/{count}
           </span>
           <div className="ml-auto flex items-center gap-1">
+            {/* The chain runs right → left: toward the output is a step to the LEFT. */}
             <button
               type="button"
               className="icon-btn"
-              onClick={() => onMove(index - 1)}
-              disabled={index === 0}
-              aria-label="Move left"
-              title="Move left in the chain"
+              onClick={() => onMove(index + 1)}
+              disabled={index >= count - 1}
+              aria-label="Move toward output"
+              title="Move toward the output (left)"
             >
               <Icon name="chevronRight" className="rotate-180" />
             </button>
             <button
               type="button"
               className="icon-btn"
-              onClick={() => onMove(index + 1)}
-              disabled={index >= count - 1}
-              aria-label="Move right"
-              title="Move right in the chain"
+              onClick={() => onMove(index - 1)}
+              disabled={index === 0}
+              aria-label="Move toward input"
+              title="Move toward the input (right)"
             >
               <Icon name="chevronRight" />
             </button>

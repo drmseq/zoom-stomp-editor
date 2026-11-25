@@ -48,7 +48,7 @@ and add effects. New effects will show as "Unknown" until `effects.json` is rege
 | Bypass an effect | Click its footswitch, or **On/Bypassed** in the parameter panel |
 | Add an effect | Drag it from the library into a **+** gap in the chain, or press its **+** (inserts after the selected pedal) |
 | Change an effect's type | Drag a library effect **onto** a pedal |
-| Reorder | Drag a pedal; or select it and use ◀ ▶ in the panel; or focus it, press Space, use the arrows, press Space again |
+| Reorder | Drag a pedal; or select it and use ◀ (toward output) / ▶ (toward input) in the panel; or focus it, press Space, use the arrows, press Space again |
 | Remove | Drag a pedal to **Drop here to remove**, press Delete on a focused pedal, or use 🗑 |
 | Undo / redo | Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y). Covers knob moves, structure, name and tempo |
 | Save | Ctrl+S or **Save** stores it in the current memory. **▾** saves to another memory (asks before overwriting) |
@@ -58,6 +58,7 @@ and add effects. New effects will show as "Unknown" until `effects.json` is rege
 | Keep extra patches | **Library** stores patches in the browser (IndexedDB). Overwritten memories are auto-saved there before every restore |
 
 Things to know:
+- The chain is drawn **right → left**, like on the pedal: stereo **IN L/R** on the right, **OUT L/R** on the left, so effect 1 is the rightmost pedal.
 - The pedal holds at most **6 effects** per patch, and only **one BPM** and **one Line
   Selector** module. The UI enforces both.
 - If the pedal shows **PROCESS OVERFLOW**, the combination needs more DSP than the pedal has

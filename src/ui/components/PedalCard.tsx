@@ -53,7 +53,7 @@ export function PedalCard({
       <div
         ref={setNodeRef}
         style={{ transform: CSS.Translate.toString(transform), transition }}
-        className={`group relative flex w-32 shrink-0 flex-col items-center rounded-xl border-2 border-black/40 p-2.5 pb-3 shadow-lg transition-[box-shadow,opacity] duration-200 select-none ${
+        className={`group relative flex w-28 shrink-0 flex-col items-center rounded-xl border-2 border-black/40 p-2.5 pb-3 shadow-lg transition-[box-shadow,opacity] duration-200 select-none ${
           isDragging ? 'z-10 opacity-30' : ''
         } shadow-black/40 ${selected ? 'outline-3 outline-offset-3 outline-accent' : ''} ${dropTarget ? 'outline-4 outline-offset-3 outline-white' : ''}`}
         data-testid={`pedal-${index}`}
@@ -82,7 +82,7 @@ export function PedalCard({
             className={`size-2.5 rounded-full border border-black/40 ${slot.enabled ? 'bg-rose-500 shadow-[0_0_8px_2px_rgba(244,63,94,0.7)]' : 'bg-zinc-700'}`}
             aria-hidden="true"
           />
-          <div className="grid grid-cols-4 gap-0.5 rounded-md bg-black/25 px-1 py-1">
+          <div className="grid grid-cols-4 rounded-md bg-black/25 px-1 py-1">
             {knobs.map(({ p, i }) => (
               <Knob
                 key={i}
@@ -97,7 +97,7 @@ export function PedalCard({
             ))}
           </div>
           <div className="min-h-10 w-full rounded-md bg-black/35 px-2 py-1.5 text-center">
-            <div className="text-[12px] leading-tight font-black tracking-tight text-white uppercase drop-shadow">
+            <div className="text-[11px] leading-tight font-black tracking-tight text-white uppercase drop-shadow">
               {name}
             </div>
           </div>

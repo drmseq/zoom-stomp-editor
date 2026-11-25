@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
+import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
 import type { DeviceProfile } from '../../devices/types';
 import type { Patch } from '../../patch/ptcf';
 import { BOARD_ID, TRASH_ID, gapId } from '../dnd';
@@ -18,22 +18,47 @@ interface Props {
   onParam: (i: number, position: number, value: number) => void;
 }
 
+/** Two parallel lines: the MS-70CDR+ runs a stereo (L/R) signal path. */
+function StereoCable({ className = 'inset-x-0' }: { className?: string }) {
+  return (
+    <div className={`absolute top-1/2 flex -translate-y-1/2 flex-col gap-1 ${className}`} aria-hidden="true">
+      <div className="h-0.5 bg-zinc-500" />
+      <div className="h-0.5 bg-zinc-500" />
+    </div>
+  );
+}
+
+/** Stereo jack pair (L/R) at either end of the chain. */
+function Jacks({ label }: { label: 'Input' | 'Output' }) {
+  return (
+    <div className="flex shrink-0 flex-col items-center gap-1.5 px-1" title={`${label} L / R (stereo)`}>
+      <span className="label-caps">{label === 'Input' ? 'In' : 'Out'}</span>
+      {['L', 'R'].map((ch) => (
+        <span key={ch} className="flex items-center gap-1">
+          <span className="size-3.5 rounded-full border-2 border-zinc-500 bg-surface-0" />
+          <span className="font-mono text-[10px] text-ink-faint">{ch}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function Gap({ index, active }: { index: number; active: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: gapId(index), disabled: !active });
   return (
     <div
       ref={setNodeRef}
       data-testid={`gap-${index}`}
-      className="relative flex h-40 w-8 shrink-0 items-center justify-center"
+      className="relative flex h-40 w-6 shrink-0 items-center justify-center"
     >
-      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-zinc-600" aria-hidden="true" />
+      <StereoCable />
       {active && (
         <div
-          className={`relative flex size-7 items-center justify-center rounded-full border-2 border-dashed transition-colors ${
+          className={`relative flex size-6 items-center justify-center rounded-full border-2 border-dashed transition-colors ${
             isOver ? 'border-accent bg-accent text-accent-ink' : 'border-zinc-500 bg-surface-2 text-ink-muted'
           }`}
         >
-          <Icon name="plus" size={16} />
+          <Icon name="plus" size={14} />
         </div>
       )}
     </div>
@@ -55,7 +80,12 @@ function Trash({ visible }: { visible: boolean }) {
   );
 }
 
-/** The signal chain: INPUT → pedals (sortable) → OUTPUT, with insert gaps while dragging from the library. */
+/**
+ * The signal chain, drawn like the MS-70CDR+ itself: the signal enters on the RIGHT
+ * (stereo IN L/R) and leaves on the LEFT (OUT L/R), so effect 1 is the rightmost pedal.
+ * DOM order stays first → last (screen readers and Tab follow the signal path);
+ * only the visual direction is reversed with flex-row-reverse.
+ */
 export function Pedalboard({
   patch,
   keys,
@@ -76,17 +106,19 @@ export function Pedalboard({
     <section
       ref={setNodeRef}
       aria-label="Signal chain"
-      className={`relative flex min-h-64 items-center overflow-x-auto rounded-xl border px-4 py-10 transition-colors ${
+      className={`relative flex min-h-64 flex-row-reverse items-center overflow-x-auto rounded-xl border px-3 py-10 transition-colors ${
         isOver && real.length === 0 ? 'border-accent bg-accent/5' : 'border-line bg-surface-1'
       }`}
     >
       <Trash visible={dragKind === 'fx'} />
-      <div className="mx-auto flex items-center">
-        <span className="label-caps mr-2 [writing-mode:vertical-rl] rotate-180">Input</span>
-        <SortableContext items={real.map((r) => r.key)} strategy={horizontalListSortingStrategy}>
+      {/* The scroll container is row-reverse too: if the chain is wider than the board it
+          overflows to the LEFT (output side), so the input side and effect 1 stay in view. */}
+      <div className="mx-auto flex shrink-0 flex-row-reverse items-center" data-testid="chain">
+        <Jacks label="Input" />
+        <SortableContext items={real.map((r) => r.key)} strategy={rectSortingStrategy}>
           <Gap index={0} active={showGaps} />
           {real.map(({ e, i, key }, n) => (
-            <div key={key} className="flex items-center">
+            <div key={key} className="flex flex-row-reverse items-center">
               <PedalCard
                 id={key}
                 index={i}
@@ -112,10 +144,10 @@ export function Pedalboard({
             </p>
           </div>
         )}
-        <span className="label-caps ml-2 [writing-mode:vertical-rl]">Output</span>
+        <Jacks label="Output" />
       </div>
       <p className="absolute bottom-2.5 left-6 text-xs text-ink-faint">
-        {real.length}/{profile.maxEffects} effects
+        {real.length}/{profile.maxEffects} effects · signal flows right → left, like on the pedal
         {full && dragKind === 'lib' && (
           <span className="ml-2 text-warning">Chain is full. Drop on a pedal to replace it.</span>
         )}

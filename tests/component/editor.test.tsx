@@ -80,7 +80,7 @@ describe('editor ↔ simulated pedal', () => {
   it('reorders with the move buttons and undoes with Ctrl+Z', async () => {
     await connect(0);
     fireEvent.click(screen.getByTestId('pedal-0'));
-    fireEvent.click(screen.getByRole('button', { name: 'Move right' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move toward output' }));
     await waitFor(() => expect(ids(pedal)).toEqual(['6000061', '7000f00', '800007a', '9000081']));
     fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
     await waitFor(() => expect(ids(pedal)).toEqual(['7000f00', '6000061', '800007a', '9000081']));
@@ -206,7 +206,7 @@ describe('editor ↔ simulated pedal', () => {
   it('never sends a message outside the allowlist', async () => {
     await connect(0);
     fireEvent.click(screen.getByTestId('pedal-0'));
-    fireEvent.click(screen.getByRole('button', { name: 'Move right' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move toward output' }));
     await waitFor(() => expect(ids(pedal)[0]).toBe('6000061'));
     expect(pedal.forbidden).toEqual([]);
     expect(editorStore.getState().device?.rejectedCount).toBe(0);
