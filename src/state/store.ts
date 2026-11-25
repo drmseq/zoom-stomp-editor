@@ -86,7 +86,7 @@ export interface EditorState {
 }
 
 let keyCounter = 0;
-let chainMask: boolean[] | null = null;
+let chainRestore: Set<string> | null = null;
 const newKey = () => `fx${++keyCounter}`;
 const ptcfHex = (p: Patch | Uint8Array) =>
   toHex(p instanceof Uint8Array ? p.subarray(0, p[4] | (p[5] << 8)) : buildPatch(p));
@@ -456,23 +456,27 @@ export const editorStore = createStore<EditorState>()((set, get) => {
     },
 
     toggleChainBypass() {
-      const { patch, device } = get();
+      const { patch, device, keys } = get();
       if (!patch) return;
-      const real = patch.effects.map((e, i) => ({ e, i })).filter(({ e }) => e.id !== 0);
+      const real = patch.effects.map((e, i) => ({ e, i, key: keys[i] })).filter(({ e }) => e.id !== 0);
       const anyOn = real.some(({ e }) => e.enabled);
-      // Remember which effects were on, so un-bypassing restores the patch as it was.
-      let next = patch;
+      // Remember which effects to bring back (by pedal key, so reorders don't confuse it).
+      // Re-bypassing after turning a few pedals back on by hand ADDS them to the set
+      // instead of replacing it, so "Bypass all" twice never loses the original chain.
       let targets: { i: number; on: boolean }[];
       if (anyOn) {
-        chainMask = real.map(({ e }) => e.enabled);
+        const next = new Set<string>();
+        for (const { e, key } of real) if (e.enabled || chainRestore?.has(key)) next.add(key);
+        chainRestore = next;
         targets = real.filter(({ e }) => e.enabled).map(({ i }) => ({ i, on: false }));
       } else {
-        const mask = chainMask?.length === real.length ? chainMask : real.map(() => true);
-        targets = real.filter((_, n) => mask[n]).map(({ i }) => ({ i, on: true }));
-        chainMask = null;
+        const keep = real.filter(({ key }) => chainRestore?.has(key));
+        targets = (keep.length ? keep : real).map(({ i }) => ({ i, on: true }));
+        chainRestore = null;
       }
       if (!targets.length) return;
       pushUndo();
+      let next = patch;
       for (const t of targets) next = ops.setEnabled(next, t.i, t.on);
       setPatch(next, get().keys);
       try {

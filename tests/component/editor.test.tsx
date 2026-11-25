@@ -78,6 +78,19 @@ describe('editor ↔ simulated pedal', () => {
     await waitFor(() => expect(on()).toEqual([true, true, false, true]));
   });
 
+  it('bypass all → turn one pedal on → bypass all → un-bypass brings back the whole chain', async () => {
+    await connect(0);
+    const on = () => pedal.editPatch.effects.map((e) => e.enabled);
+    fireEvent.click(screen.getByRole('button', { name: 'Bypass all' }));
+    await waitFor(() => expect(on()).toEqual([false, false, false, false]));
+    fireEvent.click(screen.getByRole('button', { name: /Line Selector off — toggle/ }));
+    await waitFor(() => expect(on()).toEqual([true, false, false, false]));
+    fireEvent.click(screen.getByRole('button', { name: 'Bypass all' }));
+    await waitFor(() => expect(on()).toEqual([false, false, false, false]));
+    fireEvent.click(screen.getByRole('button', { name: 'Chain bypassed' }));
+    await waitFor(() => expect(on()).toEqual([true, true, true, true]));
+  });
+
   it('adds an effect from the library with + and refuses a 7th', async () => {
     await connect(0);
     fireEvent.click(screen.getByRole('tab', { name: /Modulation/ }));
