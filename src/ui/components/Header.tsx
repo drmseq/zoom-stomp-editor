@@ -8,6 +8,7 @@ interface Props {
   onSave: () => void;
   onSaveAs: () => void;
   onBackup: () => void;
+  onFactory: () => void;
   onLibrary: () => void;
   onToggleLog: () => void;
 }
@@ -79,7 +80,7 @@ function TempoField() {
   );
 }
 
-export function Header({ onSave, onSaveAs, onBackup, onLibrary, onToggleLog }: Props) {
+export function Header({ onSave, onSaveAs, onBackup, onFactory, onLibrary, onToggleLog }: Props) {
   const info = useEditor((s) => s.info);
   const demo = useEditor((s) => s.demo);
   const current = useEditor((s) => s.currentSlot);
@@ -141,14 +142,36 @@ export function Header({ onSave, onSaveAs, onBackup, onLibrary, onToggleLog }: P
         </button>
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <span className="hidden text-xs text-ink-faint md:inline" aria-live="polite">
+        <span className="hidden text-xs text-ink-faint 2xl:inline" aria-live="polite">
           {busy ? `${busy}…` : ''}
         </span>
-        <button type="button" className="btn btn-ghost" onClick={onLibrary}>
-          <Icon name="library" size={16} /> Library
+        {/* Labels collapse to icons below 1536 px so the header stays on one row. */}
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={onLibrary}
+          aria-label="Library"
+          title="Browser library"
+        >
+          <Icon name="library" size={16} /> <span className="hidden 2xl:inline">Library</span>
         </button>
-        <button type="button" className="btn btn-ghost" onClick={onBackup}>
-          <Icon name="download" size={16} /> Backup
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={onFactory}
+          aria-label="Factory"
+          title="Restore memories to the factory presets"
+        >
+          <Icon name="refresh" size={16} /> <span className="hidden 2xl:inline">Factory</span>
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={onBackup}
+          aria-label="Backup"
+          title="Back up & restore"
+        >
+          <Icon name="download" size={16} /> <span className="hidden 2xl:inline">Backup</span>
         </button>
         <div className="flex">
           <button

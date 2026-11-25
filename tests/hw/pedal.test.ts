@@ -151,6 +151,17 @@ describe.skipIf(!ENABLED)('real MS-70CDR+', () => {
     expect(fullHex(await conditionedDump(SCRATCH))).toBe(fullHex(preRunDump));
   });
 
+  it('restores memory 100 to its factory preset from the bundled factory bank', async () => {
+    const factory = await MS70CDRP.loadFactoryBank!();
+    await device.writeSlot(
+      SCRATCH,
+      serializePatch(rename(parsePatch(factory.slots[SCRATCH]), 'NOT FACTORY'), 848),
+    );
+    expect(getName(parsePatch(await device.readSlot(SCRATCH)))).toBe('NOT FACTORY');
+    await device.writeSlot(SCRATCH, factory.slots[SCRATCH]);
+    expect(ptcf(await device.readSlot(SCRATCH))).toBe(ptcf(factory.slots[SCRATCH]));
+  });
+
   it('leaves memory 100 with a post-run dump byte-identical to the pre-run dump (all 848 bytes)', async () => {
     await device.writeSlot(SCRATCH, scratchBackup);
     await device.selectSlot(SCRATCH); // reload the stored patch, dropping the edit-buffer test edits

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -36,6 +36,7 @@ import { LibraryDialog } from './components/LibraryDialog';
 import { MidiLog } from './components/MidiLog';
 import { Toasts } from './components/Toasts';
 import { DemoBanner } from './components/DemoBanner';
+import { FactoryDialog } from './components/FactoryDialog';
 
 /** Library items are small: use the pointer position; pedals reorder with rectangle overlap. */
 const collision: CollisionDetection = (args) => {
@@ -49,7 +50,7 @@ function Editor() {
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const [compare, setCompare] = useState<Category | null>(null);
-  const [dialog, setDialog] = useState<'saveAs' | 'backup' | 'library' | null>(null);
+  const [dialog, setDialog] = useState<'saveAs' | 'backup' | 'library' | 'factory' | null>(null);
   const [showLog, setShowLog] = useState(() => new URLSearchParams(location.search).has('debug'));
 
   const sensors = useSensors(
@@ -57,6 +58,12 @@ function Editor() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  const changedFromFactory = useMemo(() => {
+    const f = s.factory;
+    if (!f) return undefined;
+    const ptcf = (d: Uint8Array) => d.subarray(0, d[4] | (d[5] << 8)).join(',');
+    return s.slots.map((e, i) => !!e && !!f.slots[i] && ptcf(e.data) !== ptcf(f.slots[i]));
+  }, [s.slots, s.factory]);
   const patch = s.patch!;
   const store = editorStore.getState();
   const count = activeEffects(patch).length;
@@ -180,6 +187,7 @@ function Editor() {
           onSave={() => save()}
           onSaveAs={() => setDialog('saveAs')}
           onBackup={() => setDialog('backup')}
+          onFactory={() => setDialog('factory')}
           onLibrary={() => setDialog('library')}
           onToggleLog={() => setShowLog((v) => !v)}
         />
@@ -189,6 +197,7 @@ function Editor() {
             current={s.currentSlot}
             dirty={s.dirty}
             loading={s.slotsLoading}
+            changed={changedFromFactory}
             onSelect={selectSlot}
             onReload={() => store.loadAllSlots(true)}
           />
@@ -254,6 +263,7 @@ function Editor() {
       )}
       {dialog === 'backup' && <BackupDialog onClose={() => setDialog(null)} />}
       {dialog === 'library' && <LibraryDialog onClose={() => setDialog(null)} />}
+      {dialog === 'factory' && <FactoryDialog onClose={() => setDialog(null)} />}
     </DndContext>
   );
 }

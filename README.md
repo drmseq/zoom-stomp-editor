@@ -54,6 +54,7 @@ and add effects. New effects will show as "Unknown" until `effects.json` is rege
 | Save | Ctrl+S or **Save** stores it in the current memory. **▾** saves to another memory (asks before overwriting) |
 | Switch patch | Click it in the patch list. If you have unsaved edits, it asks whether to discard or save them first |
 | Compare effects | **Compare …** in the library shows every algorithm of a category side by side |
+| Reset to factory | **Factory** lists every memory as *Factory* or *Changed* (changed ones also get a small ring in the patch list). Tick the memories to reset and restore. Only those are rewritten; your settings and other memories are untouched, and each overwritten patch is copied to the library first |
 | Back up / restore | **Backup** downloads all 100 memories (.json or .syx); restore lets you pick which patches go into which memories |
 | Keep extra patches | **Library** stores patches in the browser (IndexedDB). Overwritten memories are auto-saved there before every restore |
 
@@ -81,7 +82,10 @@ memory. It backs up memory 100 first, restores it at the end (also on failure), 
 restore, and re-selects the memory you were on.
 
 `npm run capture-fixtures` re-reads every memory from the pedal into `tests/fixtures/`. It
-only reads. `npx tsx scripts/build-demo-bank.ts` turns the fixtures into the demo bank.
+only reads. `npx tsx scripts/build-factory-bank.ts` turns the fixtures into the factory bank
+(`src/devices/ms70cdrp/factory-bank.json`), which the Factory presets feature and the demo
+use. The current bank was verified against a pedal that had just done its own FACTORY RESET
+(fw 1.00, Preset Ver. 1.00).
 
 A manual acceptance checklist for the real pedal is in [docs/acceptance.md](docs/acceptance.md).
 

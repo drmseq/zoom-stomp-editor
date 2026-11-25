@@ -3,6 +3,7 @@ import { buildCatalog } from '../catalog';
 import raw from './effects.json';
 import { EFFECT_INFO } from './effect-info';
 import { BPM_EFFECT_ID, LINE_SEL_EFFECT_IDS } from '../../patch/ptcf';
+import { fromBase64 } from '../../util/base64';
 
 export const MS70CDRP: DeviceProfile = {
   key: 'ms70cdrp',
@@ -18,4 +19,13 @@ export const MS70CDRP: DeviceProfile = {
   singletonEffects: [BPM_EFFECT_ID, ...LINE_SEL_EFFECT_IDS],
   effects: buildCatalog(raw),
   info: EFFECT_INFO,
+  loadFactoryBank: async () => {
+    const bank = (await import('./factory-bank.json')).default as {
+      firmware: string;
+      presetVersion: string;
+      verified: string;
+      slots: string[];
+    };
+    return { ...bank, slots: bank.slots.map(fromBase64) };
+  },
 };

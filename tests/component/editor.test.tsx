@@ -216,6 +216,49 @@ describe('editor ↔ simulated pedal', () => {
     expect(screen.queryByText(/you are editing a simulated pedal/)).not.toBeInTheDocument();
   });
 
+  it('restores chosen memories to factory, skipping ones that already match', async () => {
+    const { MS70CDRP } = await import('../../src/devices/ms70cdrp/profile');
+    const factory = await MS70CDRP.loadFactoryBank!();
+    const slots = fixtureSlots();
+    slots[1] = slots[40].slice(); // memory 002 changed
+    slots[99] = slots[12].slice(); // memory 100 changed
+    pedal = new FakeZoomPedal({ slots, currentSlot: 0 });
+    render(<App />);
+    await act(() => editorStore.getState().connectWith(pedal));
+    await waitFor(() => expect(screen.getByTestId('slot-99')).toHaveTextContent('Pop Chorus'), {
+      timeout: 5000,
+    });
+    await waitFor(() => expect(editorStore.getState().factory).not.toBeNull());
+    // patch list marks the changed memories
+    expect(within(screen.getByTestId('slot-1')).getByLabelText('changed from factory')).toBeInTheDocument();
+    expect(within(screen.getByTestId('slot-2')).queryByLabelText('changed from factory')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Factory/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Factory presets' });
+    expect(within(dialog).getByTestId('factory-summary')).toHaveTextContent('2 memories differ from factory');
+    // only the changed ones are pre-selected
+    expect(within(dialog).getByRole('checkbox', { name: 'Restore memory 002 to factory' })).toBeChecked();
+    expect(within(dialog).getByRole('checkbox', { name: 'Restore memory 003 to factory' })).not.toBeChecked();
+    // also tick an unchanged one: it must be skipped, not rewritten
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Restore memory 003 to factory' }));
+    pedal.clearReceived();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Restore 3 to factory…' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Restore 3 memories to factory?' });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Restore factory presets' }));
+    await waitFor(() =>
+      expect(within(dialog).getByTestId('factory-summary')).toHaveTextContent('Every memory matches'),
+    );
+
+    const hex = (d: Uint8Array) => Array.from(d.subarray(0, d[4] | (d[5] << 8))).join();
+    expect(hex(pedal.slots[1])).toBe(hex(factory.slots[1]));
+    expect(hex(pedal.slots[99])).toBe(hex(factory.slots[99]));
+    expect(pedal.sysexWith(0x45).length).toBe(2); // two writes, memory 003 skipped
+    const { listLibrary } = await import('../../src/library/localLibrary');
+    const notes = (await listLibrary()).map((e) => e.note);
+    expect(notes).toContain('Auto-backup of memory 002 before restore');
+    expect(notes).toContain('Auto-backup of memory 100 before restore');
+  });
+
   it('never sends a message outside the allowlist', async () => {
     await connect(0);
     fireEvent.click(screen.getByTestId('pedal-0'));

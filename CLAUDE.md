@@ -14,7 +14,7 @@ This file records what was learned the hard way.
 | `npm run test:hw` | **real pedal**, see safety rules below |
 | `npm run lint`, `npm run typecheck`, `npx prettier --check src tests e2e scripts` | |
 | `npm run capture-fixtures` | READ-ONLY dump of every pedal memory into `tests/fixtures/` |
-| `npx tsx scripts/build-demo-bank.ts` | fixtures → `src/testing/demo-bank.json` |
+| `npx tsx scripts/build-factory-bank.ts` | fixtures → `src/devices/ms70cdrp/factory-bank.json` (factory presets + demo) |
 | `npx tsx scripts/build-effect-map.ts` | zoom-explorer map → `src/devices/ms70cdrp/effects.json` (needs `reference/zoom-explorer`) |
 
 Node scripts that use top-level await must be `.mts` (tsx otherwise compiles them to CJS).
@@ -23,9 +23,14 @@ Node scripts that use top-level await must be `.mts` (tsx otherwise compiles the
 
 - Developed and tested on an MS-70CDR+ with **firmware 1.00** (identity
   `F0 7E 00 06 02 52 6E 00 26 00 "1.00" F7`). The MIDI port name contains `ZOOM MS Plus Series`.
-- **Memory 100 (index 99) holds the user's own patch "USER-001".** It is the only memory
-  tests may write, by agreement. Back it up first and restore it afterwards. The pedal was
-  last left on memory 099.
+- **Memory 100 (index 99) is the only memory tests may write**, by agreement. Back it up
+  first and restore it afterwards. Its "USER-001" is Zoom's factory content, not a user
+  patch (proven by a factory reset on 2026-11-25).
+- **The factory bank** (`src/devices/ms70cdrp/factory-bank.json`, from `tests/fixtures`)
+  is verified: after the pedal's own MENU → FACTORY RESET, all 100 memories were identical
+  to it, and 001–080 also match Zoom's Patch List PDF. It powers **Factory presets** in the
+  UI and the demo pedal. Refresh it with `scripts/build-factory-bank.ts` if new firmware
+  ships new presets.
 - The user wants the UI to mirror the pedal: the **signal chain runs right → left**, with
   stereo IN L/R on the right, OUT L/R on the left, and effect 1 rightmost.
 - Never approve the Chrome MIDI permission prompt yourself; ask the user to click Allow.
@@ -89,6 +94,8 @@ blocks sending non-allowlisted messages to the pedal. Don't work around that; as
   HMR can return a fresh module instance; use the window handles instead.
 - In jsdom, RTL cleanup is wired in `tests/setup.ts` (no vitest globals), along with
   ResizeObserver/PointerEvent shims and fake-indexeddb.
+- The header's Library/Factory/Backup labels collapse to icons below 1536 px. A two-row
+  header pushed the library down and broke the e2e drags at 1280 px.
 - The USB hot-plug handler (`watchAccess` in `src/state/store.ts`) drops the connection
   when the pedal disappears and reconnects about 1.5 s after it returns.
 

@@ -29,18 +29,8 @@ export interface Backup {
 
 export class BackupFormatError extends Error {}
 
-export function toBase64(bytes: Uint8Array): string {
-  let s = '';
-  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-  return btoa(s);
-}
-
-export function fromBase64(b64: string): Uint8Array {
-  const s = atob(b64);
-  const out = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-  return out;
-}
+export { toBase64, fromBase64 } from '../util/base64';
+import { toBase64, fromBase64 } from '../util/base64';
 
 export function backupToJson(b: Backup): string {
   return JSON.stringify(

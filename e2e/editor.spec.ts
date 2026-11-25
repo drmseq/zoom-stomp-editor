@@ -33,6 +33,7 @@ const forbidden = (page: Page) =>
   );
 
 async function drag(page: Page, from: Locator, to: Locator | { x: number; y: number }, dx = 0) {
+  await from.scrollIntoViewIfNeeded();
   const a = (await from.boundingBox())!;
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
@@ -89,6 +90,7 @@ test('drag from the library onto a pedal changes its type', async ({ page }) => 
 test('drag from the library into a gap adds an effect', async ({ page }) => {
   await page.getByRole('tab', { name: /Reverb/ }).click();
   const src = page.getByTestId('lib-09000051'); // Plate
+  await src.scrollIntoViewIfNeeded();
   const a = (await src.boundingBox())!;
   await page.mouse.move(a.x + 40, a.y + 10);
   await page.mouse.down();
@@ -178,6 +180,30 @@ test('backup downloads all 100 patches; restore writes chosen ones back', async 
   // what was overwritten went to the browser library first
   await page.getByRole('button', { name: 'Library' }).click();
   await expect(page.getByText(/Auto-backup of memory 013 before restore/)).toBeVisible();
+});
+
+test('factory presets: an edited memory is put back to its factory version', async ({ page }) => {
+  await expect(page.getByTestId('slot-99')).toContainText('USER-001', { timeout: 15_000 });
+  // change memory 001 and save it
+  await page.getByRole('button', { name: /Stereo Delay on — toggle/ }).click();
+  await page.keyboard.press('Control+s');
+  await expect(page.getByText('Saved “C-D-R+” to memory 001')).toBeVisible();
+  await expect(page.getByTestId('slot-0').getByLabel('changed from factory')).toBeVisible();
+
+  await page.getByRole('button', { name: /^Factory$/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Factory presets' });
+  await expect(dialog.getByTestId('factory-summary')).toHaveText('1 memory differs from factory');
+  await dialog.getByRole('button', { name: 'Restore 1 to factory…' }).click();
+  await page
+    .getByRole('dialog', { name: 'Restore 1 memory to factory?' })
+    .getByRole('button', { name: 'Restore factory presets' })
+    .click();
+  await expect(dialog.getByTestId('factory-summary')).toHaveText('Every memory matches its factory preset');
+  const stillDelayOn = await page.evaluate(() => {
+    const p = (window as unknown as W).__fakePedal;
+    return p.editPatch.effects[2].enabled;
+  });
+  expect(stillDelayOn).toBe(true); // current memory reloaded with the factory version
 });
 
 test('tooltips explain every effect in the library', async ({ page }) => {

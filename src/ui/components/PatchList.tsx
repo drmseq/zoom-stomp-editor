@@ -7,12 +7,14 @@ interface Props {
   current: number;
   dirty: boolean;
   loading: { done: number; total: number } | null;
+  /** Per memory: true = differs from its factory preset. */
+  changed?: boolean[];
   onSelect: (slot: number) => void;
   onReload: () => void;
 }
 
 /** The pedal's 100 memories. Click to load one on the pedal. */
-export function PatchList({ slots, current, dirty, loading, onSelect, onReload }: Props) {
+export function PatchList({ slots, current, dirty, loading, changed, onSelect, onReload }: Props) {
   return (
     <nav className="panel flex min-h-0 flex-col" aria-label="Patch memories">
       <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
@@ -76,6 +78,13 @@ export function PatchList({ slots, current, dirty, loading, onSelect, onReload }
                   <span className="inline-block h-3 w-24 animate-pulse rounded bg-surface-3 align-middle" />
                 )}
               </span>
+              {changed?.[i] && (
+                <span
+                  className="size-1.5 rounded-full border border-ink-faint"
+                  title="Differs from the factory preset"
+                  aria-label="changed from factory"
+                />
+              )}
               {i === current && dirty && (
                 <span className="size-1.5 rounded-full bg-warning" title="Unsaved changes" />
               )}

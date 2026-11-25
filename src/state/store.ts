@@ -9,7 +9,7 @@ import { createStore, useStore } from 'zustand';
 import { ZoomDevice, type DeviceEvent, type DeviceInfo } from '../midi/ZoomDevice';
 import { ZOOM_PORT_PATTERN, openWebMidiTransport, type MidiTransport } from '../midi/transport';
 import { MS70CDRP } from '../devices/ms70cdrp/profile';
-import type { DeviceProfile } from '../devices/types';
+import type { DeviceProfile, FactoryBank } from '../devices/types';
 import * as ops from '../patch/ops';
 import { buildPatch, getEditSlot, getName, parsePatch, serializePatch, type Patch } from '../patch/ptcf';
 import { toHex } from '../midi/sysex';
@@ -49,6 +49,8 @@ export interface EditorState {
   currentSlot: number;
   slots: (SlotEntry | null)[];
   slotsLoading: { done: number; total: number } | null;
+  /** The device's factory presets (null until loaded / when the profile has none). */
+  factory: FactoryBank | null;
   dirty: boolean;
   busy: string | null;
   undoStack: Snapshot[];
@@ -74,6 +76,8 @@ export interface EditorState {
   save(slot?: number): Promise<boolean>;
   buildBackup(): Promise<Backup | null>;
   restore(backup: Backup, targets: { index: number; slot: number }[]): Promise<number>;
+  /** Write the factory version of the given memories (0-based), with auto-backup and verification. */
+  restoreFactory(slots: number[]): Promise<number>;
   loadPatchData(data: Uint8Array, label?: string): Promise<void>;
   saveCurrentToLibrary(name?: string): Promise<LibraryEntry | null>;
   notify(kind: Notice['kind'], text: string): void;
@@ -270,6 +274,7 @@ export const editorStore = createStore<EditorState>()((set, get) => {
     currentSlot: 0,
     slots: [],
     slotsLoading: null,
+    factory: null,
     dirty: false,
     busy: null,
     undoStack: [],
@@ -329,6 +334,11 @@ export const editorStore = createStore<EditorState>()((set, get) => {
         if (typeof window !== 'undefined')
           (window as unknown as { __zoomDevice?: ZoomDevice }).__zoomDevice = device;
         void get().loadAllSlots();
+        if (info.profile.loadFactoryBank && !get().factory)
+          info.profile.loadFactoryBank().then(
+            (factory) => set({ factory }),
+            () => undefined,
+          );
       } catch (e) {
         transport.close();
         set({ status: 'error', error: (e as Error).message, device: null, info: null });
@@ -573,6 +583,31 @@ export const editorStore = createStore<EditorState>()((set, get) => {
         patchLength: info.patchLength,
         slots: slots.map((s, i) => ({ slot: i, name: s!.name, data: s!.data })),
       };
+    },
+
+    async restoreFactory(slots) {
+      const { factory, info } = get();
+      if (!factory || !info) return 0;
+      const backup: Backup = {
+        device: info.profile.name,
+        firmware: factory.firmware,
+        createdAt: new Date().toISOString(),
+        patchLength: info.patchLength,
+        slots: factory.slots.map((data, slot) => ({ slot, name: getName(parsePatch(data)), data })),
+      };
+      // Memories that already hold their factory patch are skipped (no write, no library copy).
+      const todo = slots.filter((slot) => {
+        const stored = get().slots[slot];
+        return !stored || ptcfHex(stored.data) !== ptcfHex(factory.slots[slot]);
+      });
+      if (!todo.length) {
+        get().notify('info', 'Those memories already hold their factory presets.');
+        return 0;
+      }
+      return get().restore(
+        backup,
+        todo.map((slot) => ({ index: slot, slot })),
+      );
     },
 
     async restore(backup, targets) {

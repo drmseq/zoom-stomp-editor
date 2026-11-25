@@ -1,17 +1,18 @@
 /**
- * Demo mode (?demo): a simulated MS-70CDR+ loaded with the 100 patches captured
- * from a real pedal, reached through the regular Web MIDI code path.
+ * Demo mode (?demo): a simulated MS-70CDR+ loaded with the factory bank,
+ * reached through the regular Web MIDI code path.
  */
-import bank from './demo-bank.json';
 import { FakeZoomPedal, createFakeMidiAccess } from './FakeZoomPedal';
-import { fromBase64 } from '../library/backup';
+import { MS70CDRP } from '../devices/ms70cdrp/profile';
 
-export function createDemoPedal(): FakeZoomPedal {
-  return new FakeZoomPedal({ slots: (bank as { slots: string[] }).slots.map(fromBase64), latencyMs: 2 });
+/** The demo pedal starts in factory state. */
+export async function createDemoPedal(): Promise<FakeZoomPedal> {
+  const bank = await MS70CDRP.loadFactoryBank!();
+  return new FakeZoomPedal({ slots: bank.slots, latencyMs: 2 });
 }
 
-export function createDemoAccess(): MIDIAccess {
-  const pedal = createDemoPedal();
+export async function createDemoAccess(): Promise<MIDIAccess> {
+  const pedal = await createDemoPedal();
   if (typeof window !== 'undefined')
     (window as unknown as { __fakePedal?: FakeZoomPedal }).__fakePedal = pedal;
   return createFakeMidiAccess(pedal);

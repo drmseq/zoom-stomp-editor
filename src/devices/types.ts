@@ -36,6 +36,15 @@ export interface EffectInfo {
   vsSiblings: string;
 }
 
+export interface FactoryBank {
+  firmware: string;
+  presetVersion: string;
+  /** How the bank was verified against the hardware. */
+  verified: string;
+  /** 8-bit patch data per memory, index 0 = memory 001. */
+  slots: Uint8Array[];
+}
+
 export interface DeviceProfile {
   key: string;
   name: string;
@@ -51,4 +60,6 @@ export interface DeviceProfile {
   singletonEffects: number[];
   effects: Map<number, EffectDef>;
   info: Record<string, EffectInfo>;
+  /** Factory presets for every memory (lazy-loaded; large). */
+  loadFactoryBank?: () => Promise<FactoryBank>;
 }

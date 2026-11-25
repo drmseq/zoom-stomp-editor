@@ -3,4 +3,4 @@ dist
 pdf
 tests/fixtures
 src/devices/ms70cdrp/effects.json
-src/testing/demo-bank.json
+src/devices/ms70cdrp/factory-bank.json
