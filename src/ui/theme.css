@@ -1,0 +1,114 @@
+/*
+ * Design tokens — three tiers:
+ *   1. Global: Tailwind's default palette & scales (zinc, sky, rose, emerald, amber; spacing 4px base)
+ *   2. Semantic: the --color-* aliases below (surface, ink, line, accent, state colours)
+ *   3. Component: classes in @layer components (.btn, .panel, .chip …) built only from semantic tokens
+ * Product posture is "sovereign" (long focused sessions), so the chrome is dark and muted and
+ * colour is reserved for the pedals themselves (category colours) and one accent (sky).
+ */
+@import 'tailwindcss';
+
+@theme static {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* surfaces (elevation by lightness) */
+  --color-surface-0: var(--color-zinc-950);
+  --color-surface-1: #121216;
+  --color-surface-2: var(--color-zinc-900);
+  --color-surface-3: var(--color-zinc-800);
+  /* text */
+  --color-ink: var(--color-zinc-100);
+  --color-ink-muted: var(--color-zinc-400);
+  --color-ink-faint: var(--color-zinc-500);
+  /* lines */
+  --color-line: var(--color-zinc-800);
+  --color-line-strong: var(--color-zinc-700);
+  /* single accent + states */
+  --color-accent: var(--color-sky-400);
+  --color-accent-strong: var(--color-sky-500);
+  --color-accent-ink: var(--color-zinc-950);
+  --color-danger: var(--color-rose-500);
+  --color-success: var(--color-emerald-400);
+  --color-warning: var(--color-amber-400);
+
+  /* effect category colours (data colours on pedals and browser dots) */
+  --color-fx-dynamics: #a855f7;
+  --color-fx-filter: #4ade80;
+  --color-fx-drive: #f97316;
+  --color-fx-amp: #ef4444;
+  --color-fx-modulation: #22d3ee;
+  --color-fx-sfx: #facc15;
+  --color-fx-delay: #3b82f6;
+  --color-fx-reverb: #34d399;
+  --color-fx-other: #a1a1aa;
+
+  --animate-toast-in: toast-in 200ms ease-out;
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-surface-0 text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap select-none transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply bg-accent text-accent-ink hover:bg-accent-strong active:scale-[0.98];
+  }
+  .btn-secondary {
+    @apply border border-line-strong bg-surface-2 text-ink hover:bg-surface-3;
+  }
+  .btn-ghost {
+    @apply text-ink-muted hover:bg-surface-3 hover:text-ink;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-rose-600;
+  }
+  .icon-btn {
+    @apply inline-flex size-9 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-surface-3 hover:text-ink disabled:pointer-events-none disabled:opacity-40;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-surface-1;
+  }
+  .field {
+    @apply h-9 rounded-md border border-line-strong bg-surface-2 px-3 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none;
+  }
+  .label-caps {
+    @apply text-[11px] font-semibold tracking-wider text-ink-faint uppercase;
+  }
+  .kbd {
+    @apply rounded border border-line-strong bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-muted;
+  }
+}
