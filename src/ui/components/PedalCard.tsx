@@ -111,24 +111,29 @@ export function PedalCard({
               {name}
             </div>
           </div>
-          {router && (
-            <div
-              className="grid w-full grid-rows-2 overflow-hidden rounded-md border border-black/40 text-center text-[9px] leading-4 font-bold tracking-wide uppercase"
-              aria-hidden="true"
-            >
-              <span className={slot.enabled ? 'bg-black/70 text-white' : 'bg-black/15 text-black/50'}>
-                Next effect
-              </span>
-              <span className={!slot.enabled ? 'bg-black/70 text-white' : 'bg-black/15 text-black/50'}>
-                Output
-              </span>
-            </div>
-          )}
-          {skipped && (
-            <span className="rounded bg-black/60 px-1.5 text-[9px] leading-4 font-bold tracking-wide text-white uppercase">
-              Skipped
-            </span>
-          )}
+          {/* Same-height slot on every pedal, so the chain stays level: the route switch on
+              Line Selector, a SKIPPED tag on effects it cuts off, otherwise empty. */}
+          <div className="flex h-[34px] w-full items-center justify-center">
+            {router ? (
+              <div
+                className="grid w-full grid-rows-2 overflow-hidden rounded-md border border-black/40 text-center text-[9px] leading-4 font-bold tracking-wide uppercase"
+                aria-hidden="true"
+              >
+                <span className={slot.enabled ? 'bg-black/70 text-white' : 'bg-black/15 text-black/50'}>
+                  Next effect
+                </span>
+                <span className={!slot.enabled ? 'bg-black/70 text-white' : 'bg-black/15 text-black/50'}>
+                  Output
+                </span>
+              </div>
+            ) : (
+              skipped && (
+                <span className="rounded bg-black/60 px-1.5 text-[9px] leading-4 font-bold tracking-wide text-white uppercase">
+                  Skipped
+                </span>
+              )
+            )}
+          </div>
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
