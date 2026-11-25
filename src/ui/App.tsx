@@ -35,6 +35,7 @@ import { BackupDialog } from './components/BackupDialog';
 import { LibraryDialog } from './components/LibraryDialog';
 import { MidiLog } from './components/MidiLog';
 import { Toasts } from './components/Toasts';
+import { DemoBanner } from './components/DemoBanner';
 
 /** Library items are small: use the pointer position; pedals reorder with rectangle overlap. */
 const collision: CollisionDetection = (args) => {
@@ -174,6 +175,7 @@ function Editor() {
       }}
     >
       <div className="flex h-full flex-col">
+        <DemoBanner />
         <Header
           onSave={() => save()}
           onSaveAs={() => setDialog('saveAs')}

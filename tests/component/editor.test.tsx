@@ -203,6 +203,19 @@ describe('editor ↔ simulated pedal', () => {
     );
   });
 
+  it('makes demo mode unmistakable', async () => {
+    pedal = new FakeZoomPedal({ slots: fixtureSlots() });
+    render(<App />);
+    await act(() => editorStore.getState().connectWith(pedal, true));
+    expect(await screen.findByText(/you are editing a simulated pedal/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Connect my real pedal' })).toBeInTheDocument();
+  });
+
+  it('shows no demo banner for a real connection', async () => {
+    await connect(0);
+    expect(screen.queryByText(/you are editing a simulated pedal/)).not.toBeInTheDocument();
+  });
+
   it('never sends a message outside the allowlist', async () => {
     await connect(0);
     fireEvent.click(screen.getByTestId('pedal-0'));
