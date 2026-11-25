@@ -1,7 +1,29 @@
-node_modules
-dist
-reference
-test-results
-playwright-report
+# dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# test artefacts
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Zoom manuals / FX lists (copyrighted, ~24 MB). Keep them locally in pdf/; never commit.
+pdf/
+*.pdf
+
+# local clone of zoom-explorer used as a protocol reference (see README "Adding a pedal")
+reference/
+
+# logs, env, editor & OS noise
 *.log
-.vite
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Claude Code local settings
+.claude/settings.local.json
