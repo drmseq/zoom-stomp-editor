@@ -63,7 +63,10 @@ export class ZoomDevice {
   private chain: Promise<unknown> = Promise.resolve();
   private listeners = new Set<(e: DeviceEvent) => void>();
   private unsubscribe: () => void;
-  private throttle = new Map<string, { last: number; timer: ReturnType<typeof setTimeout> | null; value: number }>();
+  private throttle = new Map<
+    string,
+    { last: number; timer: ReturnType<typeof setTimeout> | null; value: number }
+  >();
   private pendingBank = 0;
   private readonly timeoutMs: number;
   private readonly paramIntervalMs: number;
@@ -103,7 +106,9 @@ export class ZoomDevice {
     if (!M.isAllowedOutgoing(data, this.deviceId)) {
       this.rejectedCount++;
       this.record('rejected', data);
-      throw new RejectedMessageError(`Refusing to send non-allowlisted message ${toHex(data.subarray(0, 12))}`);
+      throw new RejectedMessageError(
+        `Refusing to send non-allowlisted message ${toHex(data.subarray(0, 12))}`,
+      );
     }
     this.record('out', data);
     this.transport.send(data);
@@ -147,7 +152,10 @@ export class ZoomDevice {
   }
 
   /** Wait for an incoming message matching `match` (registered before `send` runs). */
-  private expect(match: Pending['match'], timeoutMs = this.timeoutMs): { promise: Promise<Incoming>; cancel: () => void } {
+  private expect(
+    match: Pending['match'],
+    timeoutMs = this.timeoutMs,
+  ): { promise: Promise<Incoming>; cancel: () => void } {
     let pending!: Pending;
     const promise = new Promise<Incoming>((resolve, reject) => {
       pending = {
@@ -215,21 +223,36 @@ export class ZoomDevice {
     let patchLength = profile.patchLength;
     let perBank = profile.perBank;
     try {
-      const bi = await this.request<'bankInfo'>(M.requestBankInfo(this.deviceId), (m) => m.kind === 'bankInfo');
+      const bi = await this.request<'bankInfo'>(
+        M.requestBankInfo(this.deviceId),
+        (m) => m.kind === 'bankInfo',
+      );
       patchCount = bi.patchCount || patchCount;
       patchLength = bi.patchLength || patchLength;
       perBank = bi.perBank || perBank;
     } catch {
       /* fall back to profile values */
     }
-    this.info = { familyId: id.familyId, modelId: id.modelId, firmware: id.firmware, profile, patchCount, patchLength, perBank };
+    this.info = {
+      familyId: id.familyId,
+      modelId: id.modelId,
+      firmware: id.firmware,
+      profile,
+      patchCount,
+      patchLength,
+      perBank,
+    };
     await this.setEditMode(true);
     return this.info;
   }
 
   async setEditMode(on: boolean): Promise<void> {
     try {
-      await this.request(on ? M.editModeOn(this.deviceId) : M.editModeOff(this.deviceId), (m) => m.kind === 'ack', 800);
+      await this.request(
+        on ? M.editModeOn(this.deviceId) : M.editModeOff(this.deviceId),
+        (m) => m.kind === 'ack',
+        800,
+      );
     } catch (e) {
       if (!(e instanceof TimeoutError)) throw e; // some firmwares do not acknowledge
     }
@@ -238,7 +261,10 @@ export class ZoomDevice {
   /** Read the edit buffer (the patch currently loaded on the pedal, including unsaved edits). */
   async readCurrentPatch(): Promise<Uint8Array> {
     await this.flushParams();
-    const m = await this.request<'currentPatch'>(M.requestCurrentPatch(this.deviceId), (m) => m.kind === 'currentPatch');
+    const m = await this.request<'currentPatch'>(
+      M.requestCurrentPatch(this.deviceId),
+      (m) => m.kind === 'currentPatch',
+    );
     if (!m.crcOk) throw new Error('Patch dump from pedal failed its CRC check');
     return m.data;
   }
@@ -343,7 +369,8 @@ export class ZoomDevice {
 
   private checkSlot(slot: number) {
     const count = this.info?.patchCount ?? 100;
-    if (!Number.isInteger(slot) || slot < 0 || slot >= count) throw new RangeError(`Slot ${slot} out of range`);
+    if (!Number.isInteger(slot) || slot < 0 || slot >= count)
+      throw new RangeError(`Slot ${slot} out of range`);
   }
 
   async close(): Promise<void> {

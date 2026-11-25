@@ -36,13 +36,14 @@ describe('editor ↔ simulated pedal', () => {
     await connect(0);
     expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('C-D-R+');
     const chain = screen.getByRole('region', { name: 'Signal chain' });
-    expect(within(chain).getAllByRole('button', { name: /^\d: / }).map((b) => b.getAttribute('aria-label'))).toEqual([
-      '1: Line Selector',
-      '2: Stereo Chorus',
-      '3: Stereo Delay',
-      '4: HD Hall Reverb',
-    ]);
-    await waitFor(() => expect(screen.getByTestId('slot-99')).toHaveTextContent('USER-001'), { timeout: 5000 });
+    expect(
+      within(chain)
+        .getAllByRole('button', { name: /^\d: / })
+        .map((b) => b.getAttribute('aria-label')),
+    ).toEqual(['1: Line Selector', '2: Stereo Chorus', '3: Stereo Delay', '4: HD Hall Reverb']);
+    await waitFor(() => expect(screen.getByTestId('slot-99')).toHaveTextContent('USER-001'), {
+      timeout: 5000,
+    });
   });
 
   it('sends knob changes to the pedal instantly', async () => {
@@ -70,7 +71,10 @@ describe('editor ↔ simulated pedal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add Chorus Five' }));
     await waitFor(() => expect(ids(pedal)).toHaveLength(6));
     expect(screen.getByRole('button', { name: 'Add Tri Chorus' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Add Tri Chorus' })).toHaveAttribute('title', 'A patch holds at most 6 effects');
+    expect(screen.getByRole('button', { name: 'Add Tri Chorus' })).toHaveAttribute(
+      'title',
+      'A patch holds at most 6 effects',
+    );
   });
 
   it('reorders with the move buttons and undoes with Ctrl+Z', async () => {
@@ -128,7 +132,11 @@ describe('editor ↔ simulated pedal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save to another memory' }));
     fireEvent.change(screen.getByLabelText('Memory'), { target: { value: '12' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save to 013' }));
-    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Overwrite memory 013?' })).getByRole('button', { name: 'Overwrite' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog', { name: 'Overwrite memory 013?' })).getByRole('button', {
+        name: 'Overwrite',
+      }),
+    );
     await waitFor(() => expect(getName(parsePatch(pedal.slots[12]))).toBe('C-D-R+'));
   });
 
@@ -140,15 +148,24 @@ describe('editor ↔ simulated pedal', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Discard unsaved changes?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Discard & switch' }));
     await waitFor(() => expect(pedal.currentSlot).toBe(4));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Shimmer Reverb+'));
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Shimmer Reverb+'),
+    );
   });
 
   it('follows knobs turned and patches switched on the pedal', async () => {
     await connect(0);
     act(() => pedal.turnKnob(1, 2, 12));
-    await waitFor(() => expect(screen.getAllByRole('slider', { name: 'Stereo Chorus Depth' })[0]).toHaveAttribute('aria-valuenow', '12'));
+    await waitFor(() =>
+      expect(screen.getAllByRole('slider', { name: 'Stereo Chorus Depth' })[0]).toHaveAttribute(
+        'aria-valuenow',
+        '12',
+      ),
+    );
     act(() => pedal.switchPatch(22));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Chorus One'));
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Chorus One'),
+    );
   });
 
   it('keeps Ctrl+S / Ctrl+Z working while a knob or footswitch has focus', async () => {
@@ -162,7 +179,9 @@ describe('editor ↔ simulated pedal', () => {
     const knob = screen.getAllByRole('slider', { name: 'Stereo Chorus Depth' })[0];
     fireEvent.keyDown(knob, { key: 'ArrowDown' });
     fireEvent.keyDown(knob, { key: 's', ctrlKey: true });
-    await waitFor(() => expect(parsePatch(pedal.slots[0]).effects[1].params[0]).toBe(pedal.editPatch.effects[1].params[0]));
+    await waitFor(() =>
+      expect(parsePatch(pedal.slots[0]).effects[1].params[0]).toBe(pedal.editPatch.effects[1].params[0]),
+    );
   });
 
   it('notices when the pedal is unplugged and reconnects when it returns', async () => {
@@ -172,11 +191,16 @@ describe('editor ↔ simulated pedal', () => {
     Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => access, configurable: true });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Connect pedal' }));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Phase Room'));
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Phase Room'),
+    );
     act(() => access.setPlugged(false));
     expect(await screen.findByRole('alert')).toHaveTextContent('The pedal was disconnected');
     act(() => access.setPlugged(true));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Phase Room'), { timeout: 4000 });
+    await waitFor(
+      () => expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Phase Room'),
+      { timeout: 4000 },
+    );
   });
 
   it('never sends a message outside the allowlist', async () => {

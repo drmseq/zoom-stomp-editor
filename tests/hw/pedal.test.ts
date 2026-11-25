@@ -13,7 +13,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openJzzTransport } from '../../scripts/lib/jzz-transport';
 import { ZoomDevice } from '../../src/midi/ZoomDevice';
-import { buildPatch, createEmptyPatch, getName, getTempo, parsePatch, serializePatch, setTempo } from '../../src/patch/ptcf';
+import {
+  buildPatch,
+  createEmptyPatch,
+  getName,
+  getTempo,
+  parsePatch,
+  serializePatch,
+  setTempo,
+} from '../../src/patch/ptcf';
 import { addEffect, moveEffect, rename } from '../../src/patch/ops';
 import { MS70CDRP } from '../../src/devices/ms70cdrp/profile';
 import { toHex } from '../../src/midi/sysex';
@@ -42,7 +50,9 @@ describe.skipIf(!ENABLED)('real MS-70CDR+', () => {
     try {
       await device.writeSlot(SCRATCH, scratchBackup);
       const after = await device.readSlot(SCRATCH);
-      console.log(`memory 100 restored: PTCF ${ptcf(after) === ptcf(scratchBackup) ? 'identical' : 'DIFFERENT'}`);
+      console.log(
+        `memory 100 restored: PTCF ${ptcf(after) === ptcf(scratchBackup) ? 'identical' : 'DIFFERENT'}`,
+      );
       await device.selectSlot(originalSlot);
       await settle(300);
     } finally {

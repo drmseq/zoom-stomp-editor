@@ -40,7 +40,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   {state.altLabel}
                 </button>
               )}
-              <button type="button" className={`btn ${state.danger ? 'btn-danger' : 'btn-primary'}`} onClick={() => close(true)}>
+              <button
+                type="button"
+                className={`btn ${state.danger ? 'btn-danger' : 'btn-primary'}`}
+                onClick={() => close(true)}
+              >
                 {state.confirmLabel}
               </button>
             </>

@@ -53,7 +53,10 @@ function TempoField() {
     setDraft(null);
   };
   return (
-    <label className="flex items-center gap-1.5 text-sm text-ink-muted" title={`Patch tempo, ${lo}–${hi} BPM (used by tempo-synced effects)`}>
+    <label
+      className="flex items-center gap-1.5 text-sm text-ink-muted"
+      title={`Patch tempo, ${lo}–${hi} BPM (used by tempo-synced effects)`}
+    >
       <span className="label-caps">BPM</span>
       <input
         type="number"
@@ -89,25 +92,51 @@ export function Header({ onSave, onSaveAs, onBackup, onLibrary, onToggleLog }: P
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface-1 px-4 py-2.5">
       <div className="flex items-center gap-3">
-        <span className="font-mono text-2xl font-semibold tabular-nums text-accent" title={stored ? `Memory ${slotLabel(current)}: ${displayName(stored.name)}` : undefined}>
+        <span
+          className="font-mono text-2xl font-semibold tabular-nums text-accent"
+          title={stored ? `Memory ${slotLabel(current)}: ${displayName(stored.name)}` : undefined}
+        >
           {slotLabel(current)}
         </span>
         <NameField />
         {dirty && (
-          <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning" title="The edit buffer differs from the stored patch">
+          <span
+            className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning"
+            title="The edit buffer differs from the stored patch"
+          >
             Edited
           </span>
         )}
       </div>
       <TempoField />
       <div className="flex items-center">
-        <button type="button" className="icon-btn" onClick={() => editorStore.getState().undo()} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => editorStore.getState().undo()}
+          disabled={!canUndo}
+          aria-label="Undo"
+          title="Undo (Ctrl+Z)"
+        >
           <Icon name="undo" />
         </button>
-        <button type="button" className="icon-btn" onClick={() => editorStore.getState().redo()} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => editorStore.getState().redo()}
+          disabled={!canRedo}
+          aria-label="Redo"
+          title="Redo (Ctrl+Shift+Z)"
+        >
           <Icon name="redo" />
         </button>
-        <button type="button" className="icon-btn" onClick={() => editorStore.getState().reloadPatch()} aria-label="Reload from pedal" title="Re-read the patch from the pedal">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => editorStore.getState().reloadPatch()}
+          aria-label="Reload from pedal"
+          title="Re-read the patch from the pedal"
+        >
           <Icon name="refresh" />
         </button>
       </div>
@@ -122,10 +151,21 @@ export function Header({ onSave, onSaveAs, onBackup, onLibrary, onToggleLog }: P
           <Icon name="download" size={16} /> Backup
         </button>
         <div className="flex">
-          <button type="button" className="btn btn-primary rounded-r-none" onClick={onSave} title="Save to the current memory (Ctrl+S)">
+          <button
+            type="button"
+            className="btn btn-primary rounded-r-none"
+            onClick={onSave}
+            title="Save to the current memory (Ctrl+S)"
+          >
             <Icon name="save" size={16} /> Save
           </button>
-          <button type="button" className="btn btn-primary rounded-l-none border-l border-black/20 px-2" onClick={onSaveAs} aria-label="Save to another memory" title="Save to another memory…">
+          <button
+            type="button"
+            className="btn btn-primary rounded-l-none border-l border-black/20 px-2"
+            onClick={onSaveAs}
+            aria-label="Save to another memory"
+            title="Save to another memory…"
+          >
             <Icon name="chevronDown" size={16} />
           </button>
         </div>

@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { editorStore, useEditor } from '../../state/store';
-import { BackupFormatError, backupFileName, backupToJson, backupToSyx, downloadFile, parseBackupFile, type Backup } from '../../library/backup';
+import {
+  BackupFormatError,
+  backupFileName,
+  backupToJson,
+  backupToSyx,
+  downloadFile,
+  parseBackupFile,
+  type Backup,
+} from '../../library/backup';
 import { displayName, slotLabel } from '../format';
 import { useConfirm } from './Confirm';
 import { Modal } from './Modal';
@@ -31,7 +39,12 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
     setWorking(false);
     if (!b) return;
     if (kind === 'json') downloadFile(backupFileName(b.device, 'json'), backupToJson(b), 'application/json');
-    else downloadFile(backupFileName(b.device, 'syx'), backupToSyx(b, editorStore.getState().device!.deviceId, info.perBank), 'application/octet-stream');
+    else
+      downloadFile(
+        backupFileName(b.device, 'syx'),
+        backupToSyx(b, editorStore.getState().device!.deviceId, info.perBank),
+        'application/octet-stream',
+      );
     editorStore.getState().notify('success', `Backed up ${b.slots.length} patches`);
   };
 
@@ -52,7 +65,9 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
       setPicked(p);
       setTargets(t);
     } catch (e) {
-      setError(e instanceof BackupFormatError ? e.message : `Could not read the file: ${(e as Error).message}`);
+      setError(
+        e instanceof BackupFormatError ? e.message : `Could not read the file: ${(e as Error).message}`,
+      );
     }
   };
 
@@ -69,7 +84,9 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
             These memories on the pedal will be replaced:{' '}
             <strong className="text-ink">{list.map((t) => slotLabel(t.slot)).join(', ')}</strong>.
           </p>
-          <p className="mt-2">Their current contents are copied to the browser library first, so you can get them back.</p>
+          <p className="mt-2">
+            Their current contents are copied to the browser library first, so you can get them back.
+          </p>
         </>
       ),
       confirmLabel: 'Overwrite',
@@ -95,13 +112,24 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
       <section className="space-y-3">
         <h3 className="text-sm font-semibold">Back up the pedal</h3>
         <p className="text-sm text-ink-muted">
-          Reads all {info.patchCount} memories{allLoaded ? ' (already read)' : ''} and saves them to a file on this computer.
+          Reads all {info.patchCount} memories{allLoaded ? ' (already read)' : ''} and saves them to a file on
+          this computer.
         </p>
         <div className="flex gap-2">
-          <button type="button" className="btn btn-primary" onClick={() => doBackup('json')} disabled={working}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => doBackup('json')}
+            disabled={working}
+          >
             <Icon name="download" size={16} /> Download backup (.json)
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => doBackup('syx')} disabled={working}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => doBackup('syx')}
+            disabled={working}
+          >
             .syx bank
           </button>
         </div>
@@ -111,7 +139,13 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
         <h3 className="text-sm font-semibold">Restore from a file</h3>
         <label className="btn btn-secondary cursor-pointer">
           <Icon name="upload" size={16} /> Choose backup or patch file…
-          <input type="file" accept=".json,.syx,application/json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} data-testid="restore-file" />
+          <input
+            type="file"
+            accept=".json,.syx,application/json"
+            className="sr-only"
+            onChange={(e) => onFile(e.target.files?.[0])}
+            data-testid="restore-file"
+          />
         </label>
         {error && (
           <p role="alert" className="text-sm text-danger">
@@ -121,8 +155,11 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
         {file && (
           <div className="space-y-3">
             <p className="text-sm text-ink-muted">
-              <span className="text-ink">{file.name}</span>: {file.backup.slots.length} patch{file.backup.slots.length === 1 ? '' : 'es'}
-              {file.backup.createdAt && file.backup.slots.length > 1 ? `, from ${new Date(file.backup.createdAt).toLocaleString()}` : ''}
+              <span className="text-ink">{file.name}</span>: {file.backup.slots.length} patch
+              {file.backup.slots.length === 1 ? '' : 'es'}
+              {file.backup.createdAt && file.backup.slots.length > 1
+                ? `, from ${new Date(file.backup.createdAt).toLocaleString()}`
+                : ''}
             </p>
             <div className="max-h-72 overflow-y-auto rounded-md border border-line">
               <table className="w-full text-sm">
@@ -133,7 +170,11 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
                         type="checkbox"
                         aria-label="Select all"
                         checked={chosen.length === file.backup.slots.length}
-                        onChange={(e) => setPicked(Object.fromEntries(file.backup.slots.map((_, i) => [i, e.target.checked])))}
+                        onChange={(e) =>
+                          setPicked(
+                            Object.fromEntries(file.backup.slots.map((_, i) => [i, e.target.checked])),
+                          )
+                        }
                       />
                     </th>
                     <th className="label-caps px-2 py-2">Patch in file</th>
@@ -145,14 +186,26 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
                   {file.backup.slots.map((s, i) => (
                     <tr key={i} className="border-t border-line">
                       <td className="px-3 py-1.5">
-                        <input type="checkbox" checked={!!picked[i]} onChange={(e) => setPicked({ ...picked, [i]: e.target.checked })} aria-label={`Restore ${displayName(s.name)}`} />
+                        <input
+                          type="checkbox"
+                          checked={!!picked[i]}
+                          onChange={(e) => setPicked({ ...picked, [i]: e.target.checked })}
+                          aria-label={`Restore ${displayName(s.name)}`}
+                        />
                       </td>
                       <td className="px-2 py-1.5">
-                        {s.slot >= 0 && <span className="mr-2 font-mono text-xs text-ink-faint">{slotLabel(s.slot)}</span>}
+                        {s.slot >= 0 && (
+                          <span className="mr-2 font-mono text-xs text-ink-faint">{slotLabel(s.slot)}</span>
+                        )}
                         {displayName(s.name)}
                       </td>
                       <td className="px-2 py-1.5">
-                        <select className="field h-7 py-0 text-xs" value={targets[i]} onChange={(e) => setTargets({ ...targets, [i]: Number(e.target.value) })} aria-label={`Target memory for ${displayName(s.name)}`}>
+                        <select
+                          className="field h-7 py-0 text-xs"
+                          value={targets[i]}
+                          onChange={(e) => setTargets({ ...targets, [i]: Number(e.target.value) })}
+                          aria-label={`Target memory for ${displayName(s.name)}`}
+                        >
                           {slots.map((_, k) => (
                             <option key={k} value={k}>
                               {slotLabel(k)}
@@ -160,7 +213,9 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
                           ))}
                         </select>
                       </td>
-                      <td className="px-2 py-1.5 text-ink-muted">{slots[targets[i]] ? displayName(slots[targets[i]]!.name) : '…'}</td>
+                      <td className="px-2 py-1.5 text-ink-muted">
+                        {slots[targets[i]] ? displayName(slots[targets[i]]!.name) : '…'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -168,11 +223,21 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
             </div>
             <div className="flex justify-end gap-2">
               {file.backup.slots.length === 1 && (
-                <button type="button" className="btn btn-secondary" onClick={loadIntoEditBuffer} disabled={!!busy}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={loadIntoEditBuffer}
+                  disabled={!!busy}
+                >
                   Load into editor (no save)
                 </button>
               )}
-              <button type="button" className="btn btn-danger" onClick={doRestore} disabled={!chosen.length || working}>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={doRestore}
+                disabled={!chosen.length || working}
+              >
                 Write {chosen.length} to pedal…
               </button>
             </div>

@@ -23,7 +23,11 @@ export function ParamControl({ param, value, onChange, color, context }: Props) 
     const label = context ? `${context} ${param.name}` : param.name;
     return (
       <div className="flex min-w-24 flex-col items-center gap-1.5">
-        <div role="radiogroup" aria-label={label} className="flex rounded-md border border-line-strong bg-surface-2 p-0.5">
+        <div
+          role="radiogroup"
+          aria-label={label}
+          className="flex rounded-md border border-line-strong bg-surface-2 p-0.5"
+        >
           {param.values!.map((_, i) => (
             <button
               key={i}

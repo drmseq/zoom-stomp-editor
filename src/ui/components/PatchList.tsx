@@ -17,12 +17,25 @@ export function PatchList({ slots, current, dirty, loading, onSelect, onReload }
     <nav className="panel flex min-h-0 flex-col" aria-label="Patch memories">
       <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
         <h2 className="text-sm font-semibold tracking-tight">Patches</h2>
-        <button type="button" className="icon-btn size-7" onClick={onReload} title="Re-read all names from the pedal" aria-label="Re-read patch list">
+        <button
+          type="button"
+          className="icon-btn size-7"
+          onClick={onReload}
+          title="Re-read all names from the pedal"
+          aria-label="Re-read patch list"
+        >
           <Icon name="refresh" size={15} />
         </button>
       </div>
       {loading && (
-        <div className="px-3 py-2" role="progressbar" aria-label="Reading patches" aria-valuemin={0} aria-valuemax={loading.total} aria-valuenow={loading.done}>
+        <div
+          className="px-3 py-2"
+          role="progressbar"
+          aria-label="Reading patches"
+          aria-valuemin={0}
+          aria-valuemax={loading.total}
+          aria-valuenow={loading.done}
+        >
           <div className="mb-1 flex justify-between text-[11px] text-ink-faint">
             <span>Reading from pedal…</span>
             <span className="tabular-nums">
@@ -30,7 +43,10 @@ export function PatchList({ slots, current, dirty, loading, onSelect, onReload }
             </span>
           </div>
           <div className="h-1 overflow-hidden rounded bg-surface-3">
-            <div className="h-full bg-accent transition-[width] duration-150" style={{ width: `${(100 * loading.done) / loading.total}%` }} />
+            <div
+              className="h-full bg-accent transition-[width] duration-150"
+              style={{ width: `${(100 * loading.done) / loading.total}%` }}
+            />
           </div>
         </div>
       )}
@@ -46,11 +62,23 @@ export function PatchList({ slots, current, dirty, loading, onSelect, onReload }
                 i === current ? 'bg-accent/15 text-ink' : 'text-ink-muted hover:bg-surface-3 hover:text-ink'
               }`}
             >
-              <span className={`font-mono text-xs tabular-nums ${i === current ? 'text-accent' : 'text-ink-faint'}`}>{slotLabel(i)}</span>
-              <span className={`min-w-0 flex-1 truncate ${s && displayName(s.name) === 'Empty' ? 'text-ink-faint' : ''}`}>
-                {s ? displayName(s.name) : <span className="inline-block h-3 w-24 animate-pulse rounded bg-surface-3 align-middle" />}
+              <span
+                className={`font-mono text-xs tabular-nums ${i === current ? 'text-accent' : 'text-ink-faint'}`}
+              >
+                {slotLabel(i)}
               </span>
-              {i === current && dirty && <span className="size-1.5 rounded-full bg-warning" title="Unsaved changes" />}
+              <span
+                className={`min-w-0 flex-1 truncate ${s && displayName(s.name) === 'Empty' ? 'text-ink-faint' : ''}`}
+              >
+                {s ? (
+                  displayName(s.name)
+                ) : (
+                  <span className="inline-block h-3 w-24 animate-pulse rounded bg-surface-3 align-middle" />
+                )}
+              </span>
+              {i === current && dirty && (
+                <span className="size-1.5 rounded-full bg-warning" title="Unsaved changes" />
+              )}
             </button>
           </li>
         ))}

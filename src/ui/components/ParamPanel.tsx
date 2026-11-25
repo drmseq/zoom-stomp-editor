@@ -20,7 +20,10 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
   const slot = patch.effects[index];
   if (!slot || slot.id === 0)
     return (
-      <section className="panel flex items-center justify-center p-8 text-sm text-ink-muted" aria-label="Effect parameters">
+      <section
+        className="panel flex items-center justify-center p-8 text-sm text-ink-muted"
+        aria-label="Effect parameters"
+      >
         Select a pedal to edit its parameters.
       </section>
     );
@@ -32,7 +35,10 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
   const count = patch.effects.length;
 
   return (
-    <section className="panel grid min-h-0 grid-cols-1 gap-0 lg:grid-cols-[1fr_22rem]" aria-label={`${name} parameters`}>
+    <section
+      className="panel grid min-h-0 grid-cols-1 gap-0 lg:grid-cols-[1fr_22rem]"
+      aria-label={`${name} parameters`}
+    >
       <div className="min-w-0 p-4">
         <header className="mb-4 flex flex-wrap items-center gap-3">
           <span className="size-3 rounded-full" style={{ background: color }} aria-hidden="true" />
@@ -41,10 +47,24 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
             slot {index + 1}/{count}
           </span>
           <div className="ml-auto flex items-center gap-1">
-            <button type="button" className="icon-btn" onClick={() => onMove(index - 1)} disabled={index === 0} aria-label="Move left" title="Move left in the chain">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => onMove(index - 1)}
+              disabled={index === 0}
+              aria-label="Move left"
+              title="Move left in the chain"
+            >
               <Icon name="chevronRight" className="rotate-180" />
             </button>
-            <button type="button" className="icon-btn" onClick={() => onMove(index + 1)} disabled={index >= count - 1} aria-label="Move right" title="Move right in the chain">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => onMove(index + 1)}
+              disabled={index >= count - 1}
+              aria-label="Move right"
+              title="Move right in the chain"
+            >
               <Icon name="chevronRight" />
             </button>
             <button
@@ -58,7 +78,13 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
               <Icon name="power" size={16} className={slot.enabled ? 'text-success' : 'text-ink-faint'} />
               {slot.enabled ? 'On' : 'Bypassed'}
             </button>
-            <button type="button" className="icon-btn hover:text-danger" onClick={onRemove} aria-label={`Remove ${name}`} title="Remove (undo with Ctrl+Z)">
+            <button
+              type="button"
+              className="icon-btn hover:text-danger"
+              onClick={onRemove}
+              aria-label={`Remove ${name}`}
+              title="Remove (undo with Ctrl+Z)"
+            >
               <Icon name="trash" />
             </button>
           </div>
@@ -66,18 +92,31 @@ export function ParamPanel({ patch, index, profile, onParam, onToggle, onRemove,
         {params.length ? (
           <div className="flex flex-wrap gap-x-4 gap-y-5">
             {params.map(({ p, i }) => (
-              <ParamControl key={i} param={p} value={slot.params[i]} onChange={(v) => onParam(i, v)} color={color} context={name} />
+              <ParamControl
+                key={i}
+                param={p}
+                value={slot.params[i]}
+                onChange={(v) => onParam(i, v)}
+                color={color}
+                context={name}
+              />
             ))}
           </div>
         ) : (
-          <p className="text-sm text-ink-muted">This module has no parameters. Set the patch tempo in the header.</p>
+          <p className="text-sm text-ink-muted">
+            This module has no parameters. Set the patch tempo in the header.
+          </p>
         )}
         <p className="mt-5 text-xs text-ink-faint">
-          Drag a knob up/down (Shift = fine), use the arrow keys, or double-click to reset. Changes are sent to the pedal instantly.
+          Drag a knob up/down (Shift = fine), use the arrow keys, or double-click to reset. Changes are sent
+          to the pedal instantly.
         </p>
       </div>
       {def && (
-        <aside className="border-t border-line bg-surface-2/40 p-4 lg:border-t-0 lg:border-l" aria-label="About this effect">
+        <aside
+          className="border-t border-line bg-surface-2/40 p-4 lg:border-t-0 lg:border-l"
+          aria-label="About this effect"
+        >
           <EffectInfoCard def={def} info={info} />
         </aside>
       )}

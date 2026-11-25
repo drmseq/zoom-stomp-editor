@@ -63,7 +63,8 @@ export function patchToJson(device: string, name: string, data: Uint8Array): str
 }
 
 function checkPatchData(data: Uint8Array, patchLength: number, where: string): void {
-  if (data.length > patchLength) throw new BackupFormatError(`${where}: patch is ${data.length} bytes (max ${patchLength})`);
+  if (data.length > patchLength)
+    throw new BackupFormatError(`${where}: patch is ${data.length} bytes (max ${patchLength})`);
   if (!isPtcf(data)) throw new BackupFormatError(`${where}: not a Zoom MS Plus patch`);
   try {
     parsePatch(data);
@@ -76,7 +77,10 @@ function checkPatchData(data: Uint8Array, patchLength: number, where: string): v
  * Parse a backup file (JSON bank, JSON single patch, or .syx bank).
  * A single patch is returned as a one-slot backup with slot = -1.
  */
-export function parseBackupFile(content: string | Uint8Array, opts: { device: string; patchLength: number; perBank: number }): Backup {
+export function parseBackupFile(
+  content: string | Uint8Array,
+  opts: { device: string; patchLength: number; perBank: number },
+): Backup {
   if (content instanceof Uint8Array && content[0] === 0xf0) return parseSyxBank(content, opts);
   const text = typeof content === 'string' ? content : new TextDecoder().decode(content);
   let json: Record<string, unknown>;
@@ -96,7 +100,8 @@ export function parseBackupFile(content: string | Uint8Array, opts: { device: st
     };
   }
   if (json.format !== BACKUP_FORMAT) throw new BackupFormatError('Unknown file format');
-  if (json.device !== opts.device) throw new BackupFormatError(`This backup is for ${String(json.device)}, not ${opts.device}`);
+  if (json.device !== opts.device)
+    throw new BackupFormatError(`This backup is for ${String(json.device)}, not ${opts.device}`);
   const rawSlots = Array.isArray(json.slots) ? (json.slots as Record<string, unknown>[]) : [];
   const slots = rawSlots.map((s, i) => {
     const slot = Number(s.slot);
@@ -126,7 +131,10 @@ export function backupToSyx(b: Backup, deviceId: number, perBank: number): Uint8
   return out;
 }
 
-function parseSyxBank(bytes: Uint8Array, opts: { device: string; patchLength: number; perBank: number }): Backup {
+function parseSyxBank(
+  bytes: Uint8Array,
+  opts: { device: string; patchLength: number; perBank: number },
+): Backup {
   const slots: BackupSlot[] = [];
   let start = -1;
   for (let i = 0; i < bytes.length; i++) {

@@ -12,6 +12,7 @@ export function createDemoPedal(): FakeZoomPedal {
 
 export function createDemoAccess(): MIDIAccess {
   const pedal = createDemoPedal();
-  if (typeof window !== 'undefined') (window as unknown as { __fakePedal?: FakeZoomPedal }).__fakePedal = pedal;
+  if (typeof window !== 'undefined')
+    (window as unknown as { __fakePedal?: FakeZoomPedal }).__fakePedal = pedal;
   return createFakeMidiAccess(pedal);
 }

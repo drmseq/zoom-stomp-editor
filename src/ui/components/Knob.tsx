@@ -33,7 +33,15 @@ function arc(cx: number, cy: number, r: number, from: number, to: number) {
  * Drag vertically (Shift = fine), mouse wheel, arrow keys (±1), PageUp/PageDown (±10%),
  * Home/End; double-click resets to the default value.
  */
-export function Knob({ param, value, onChange, color = 'var(--color-accent)', size = 'md', context, showLabel = true }: KnobProps) {
+export function Knob({
+  param,
+  value,
+  onChange,
+  color = 'var(--color-accent)',
+  size = 'md',
+  context,
+  showLabel = true,
+}: KnobProps) {
   const drag = useRef<{ y: number; start: number } | null>(null);
   const max = Math.max(1, param.max);
   const clamp = (v: number) => Math.max(0, Math.min(param.max, Math.round(v)));
@@ -79,7 +87,14 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
     // Keys on a knob must not start a pedal drag, but app shortcuts (Ctrl/Cmd+…) still bubble.
     if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
     const big = Math.max(1, Math.round(max / 10));
-    const step: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: big, PageDown: -big };
+    const step: Record<string, number> = {
+      ArrowUp: 1,
+      ArrowRight: 1,
+      ArrowDown: -1,
+      ArrowLeft: -1,
+      PageUp: big,
+      PageDown: -big,
+    };
     if (e.key in step) {
       e.preventDefault();
       set(current.current + step[e.key]);
@@ -118,9 +133,21 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
       >
         <svg width={px} height={px} viewBox={`0 0 ${px} ${px}`} aria-hidden="true">
           <circle cx={c} cy={c} r={r - 4} fill="#18181b" stroke="#3f3f46" strokeWidth={1} />
-          <path d={arc(c, c, r, START, START + SWEEP)} stroke="#3f3f46" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <path
+            d={arc(c, c, r, START, START + SWEEP)}
+            stroke="#3f3f46"
+            strokeWidth={3}
+            fill="none"
+            strokeLinecap="round"
+          />
           {value > 0 && (
-            <path d={arc(c, c, r, START, Math.max(START + 0.5, angle))} stroke={color} strokeWidth={3} fill="none" strokeLinecap="round" />
+            <path
+              d={arc(c, c, r, START, Math.max(START + 0.5, angle))}
+              stroke={color}
+              strokeWidth={3}
+              fill="none"
+              strokeLinecap="round"
+            />
           )}
           <line
             x1={polar(c, c, r * 0.15, angle)[0]}
@@ -135,7 +162,9 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
       </div>
       {showLabel && (
         <>
-          <span className="max-w-full truncate text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{param.name}</span>
+          <span className="max-w-full truncate text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
+            {param.name}
+          </span>
           <span className="max-w-full truncate font-mono text-[11px] tabular-nums text-ink">{text}</span>
         </>
       )}

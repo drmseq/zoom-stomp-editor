@@ -8,7 +8,8 @@ class RO {
   disconnect() {}
 }
 globalThis.ResizeObserver ??= RO as unknown as typeof ResizeObserver;
-if (!('PointerEvent' in globalThis)) (globalThis as unknown as { PointerEvent: typeof MouseEvent }).PointerEvent = MouseEvent;
+if (!('PointerEvent' in globalThis))
+  (globalThis as unknown as { PointerEvent: typeof MouseEvent }).PointerEvent = MouseEvent;
 Element.prototype.scrollIntoView ??= function () {};
 
 import { afterEach } from 'vitest';

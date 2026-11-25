@@ -14,7 +14,9 @@ interface JzzPort {
 }
 
 export async function openJzzTransport(): Promise<MidiTransport> {
-  const access = (await (JZZ as unknown as { requestMIDIAccess(o: object): Promise<MIDIAccess> }).requestMIDIAccess({
+  const access = (await (
+    JZZ as unknown as { requestMIDIAccess(o: object): Promise<MIDIAccess> }
+  ).requestMIDIAccess({
     sysex: true,
   })) as unknown as { inputs: Map<string, JzzPort>; outputs: Map<string, JzzPort> };
   let input: JzzPort | undefined;

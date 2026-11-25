@@ -56,7 +56,17 @@ function Trash({ visible }: { visible: boolean }) {
 }
 
 /** The signal chain: INPUT → pedals (sortable) → OUTPUT, with insert gaps while dragging from the library. */
-export function Pedalboard({ patch, keys, profile, selected, dragKind, overId, onSelect, onToggle, onParam }: Props) {
+export function Pedalboard({
+  patch,
+  keys,
+  profile,
+  selected,
+  dragKind,
+  overId,
+  onSelect,
+  onToggle,
+  onParam,
+}: Props) {
   const real = patch.effects.map((e, i) => ({ e, i, key: keys[i] })).filter(({ e }) => e.id !== 0);
   const { setNodeRef, isOver } = useDroppable({ id: BOARD_ID, disabled: dragKind !== 'lib' });
   const full = real.length >= profile.maxEffects;
@@ -97,7 +107,8 @@ export function Pedalboard({ patch, keys, profile, selected, dragKind, overId, o
           <div className="flex h-40 w-80 flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong px-6 text-center text-sm text-ink-muted">
             <Icon name="plus" className="mb-2 text-ink-faint" />
             <p>
-              This patch is empty. Drag an effect here from the library, or press its <span className="kbd mx-0.5">+</span> button.
+              This patch is empty. Drag an effect here from the library, or press its{' '}
+              <span className="kbd mx-0.5">+</span> button.
             </p>
           </div>
         )}
@@ -105,7 +116,9 @@ export function Pedalboard({ patch, keys, profile, selected, dragKind, overId, o
       </div>
       <p className="absolute bottom-2.5 left-6 text-xs text-ink-faint">
         {real.length}/{profile.maxEffects} effects
-        {full && dragKind === 'lib' && <span className="ml-2 text-warning">Chain is full. Drop on a pedal to replace it.</span>}
+        {full && dragKind === 'lib' && (
+          <span className="ml-2 text-warning">Chain is full. Drop on a pedal to replace it.</span>
+        )}
       </p>
     </section>
   );

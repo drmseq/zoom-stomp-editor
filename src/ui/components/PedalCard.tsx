@@ -24,14 +24,32 @@ interface PedalCardProps {
  * One effect in the chain, drawn as a stompbox: category colour, LED, the first four
  * knobs and a footswitch (bypass). Drag the body to reorder, drop on the trash to delete.
  */
-export function PedalCard({ id, index, slot, def, info, selected, dropTarget, onSelect, onToggle, onParam }: PedalCardProps) {
+export function PedalCard({
+  id,
+  index,
+  slot,
+  def,
+  info,
+  selected,
+  dropTarget,
+  onSelect,
+  onToggle,
+  onParam,
+}: PedalCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const color = def ? `var(--color-fx-${def.category})` : 'var(--color-fx-other)';
-  const knobs = (def?.params ?? []).map((p, i) => ({ p, i })).filter(({ p }) => !isHiddenParam(p)).slice(0, 4);
+  const knobs = (def?.params ?? [])
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => !isHiddenParam(p))
+    .slice(0, 4);
   const name = info?.title ?? def?.name ?? `Unknown 0x${slot.id.toString(16)}`;
 
   return (
-    <Tooltip content={def ? <EffectInfoCard def={def} info={info} compact /> : name} disabled={isDragging} delay={700}>
+    <Tooltip
+      content={def ? <EffectInfoCard def={def} info={info} compact /> : name}
+      disabled={isDragging}
+      delay={700}
+    >
       <div
         ref={setNodeRef}
         style={{ transform: CSS.Translate.toString(transform), transition }}
@@ -50,8 +68,15 @@ export function PedalCard({ id, index, slot, def, info, selected, dropTarget, on
         }}
         aria-pressed={selected}
       >
-        <div className="absolute inset-0 rounded-[10px]" style={{ background: color, opacity: slot.enabled ? 1 : 0.35 }} aria-hidden="true" />
-        <div className="absolute inset-0 rounded-[10px] bg-gradient-to-b from-white/15 to-black/25" aria-hidden="true" />
+        <div
+          className="absolute inset-0 rounded-[10px]"
+          style={{ background: color, opacity: slot.enabled ? 1 : 0.35 }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 rounded-[10px] bg-gradient-to-b from-white/15 to-black/25"
+          aria-hidden="true"
+        />
         <div className="relative flex w-full flex-col items-center gap-2">
           <span
             className={`size-2.5 rounded-full border border-black/40 ${slot.enabled ? 'bg-rose-500 shadow-[0_0_8px_2px_rgba(244,63,94,0.7)]' : 'bg-zinc-700'}`}
@@ -59,11 +84,22 @@ export function PedalCard({ id, index, slot, def, info, selected, dropTarget, on
           />
           <div className="grid grid-cols-4 gap-0.5 rounded-md bg-black/25 px-1 py-1">
             {knobs.map(({ p, i }) => (
-              <Knob key={i} size="sm" param={p} value={slot.params[i]} onChange={(v) => onParam(i, v)} color="#fafafa" context={name} showLabel={false} />
+              <Knob
+                key={i}
+                size="sm"
+                param={p}
+                value={slot.params[i]}
+                onChange={(v) => onParam(i, v)}
+                color="#fafafa"
+                context={name}
+                showLabel={false}
+              />
             ))}
           </div>
           <div className="min-h-10 w-full rounded-md bg-black/35 px-2 py-1.5 text-center">
-            <div className="text-[12px] leading-tight font-black tracking-tight text-white uppercase drop-shadow">{name}</div>
+            <div className="text-[12px] leading-tight font-black tracking-tight text-white uppercase drop-shadow">
+              {name}
+            </div>
           </div>
           <button
             type="button"

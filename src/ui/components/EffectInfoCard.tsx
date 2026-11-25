@@ -2,7 +2,15 @@ import type { EffectDef, EffectInfo } from '../../devices/types';
 import { CATEGORY_LABEL } from '../../devices/catalog';
 
 /** The content of an effect tooltip; also used in the selected-effect panel and compare view. */
-export function EffectInfoCard({ def, info, compact = false }: { def: EffectDef; info?: EffectInfo; compact?: boolean }) {
+export function EffectInfoCard({
+  def,
+  info,
+  compact = false,
+}: {
+  def: EffectDef;
+  info?: EffectInfo;
+  compact?: boolean;
+}) {
   if (!info) return <p className="text-sm text-ink-muted">{def.name}</p>;
   return (
     <div className="space-y-2.5 text-sm leading-relaxed">
@@ -37,7 +45,9 @@ export function EffectInfoCard({ def, info, compact = false }: { def: EffectDef;
           <dd className="text-ink-muted">{info.vsSiblings}</dd>
         </div>
       </dl>
-      {!compact && <p className="border-t border-line pt-2 text-xs text-ink-faint italic">Zoom: “{info.zoomText}”</p>}
+      {!compact && (
+        <p className="border-t border-line pt-2 text-xs text-ink-faint italic">Zoom: “{info.zoomText}”</p>
+      )}
     </div>
   );
 }

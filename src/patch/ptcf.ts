@@ -21,7 +21,9 @@
  */
 
 export const EDTB_ENTRY_SIZE = 24;
-export const EDTB_PARAM_WIDTHS: readonly number[] = [12, 12, 12, 12, 12, 8, 8, 8, 12, 8, 8, 8, 12, 8, 8, 8, 1, 1, 1];
+export const EDTB_PARAM_WIDTHS: readonly number[] = [
+  12, 12, 12, 12, 12, 8, 8, 8, 12, 8, 8, 8, 12, 8, 8, 8, 1, 1, 1,
+];
 export const MAX_EFFECTS = 6;
 export const NAME_CHARS = 28;
 export const NAME_CHUNK_LENGTH = 32;
@@ -75,7 +77,8 @@ export interface Patch {
 // ------------------------------------------------------------------ helpers
 
 const ascii = (bytes: Uint8Array) => String.fromCharCode(...bytes);
-const u32 = (d: Uint8Array, o: number) => (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0;
+const u32 = (d: Uint8Array, o: number) =>
+  (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0;
 
 function writeU32(d: Uint8Array, o: number, v: number) {
   d[o] = v & 0xff;
@@ -158,7 +161,8 @@ export function parsePatch(data: Uint8Array): Patch {
   const numEffects = u32(data, o + 4);
   const target = u32(data, o + 8);
   o += 12;
-  if (numEffects < 1 || numEffects > MAX_EFFECTS) throw new PatchFormatError(`Bad effect count ${numEffects}`);
+  if (numEffects < 1 || numEffects > MAX_EFFECTS)
+    throw new PatchFormatError(`Bad effect count ${numEffects}`);
   const headerUnknown = data.slice(o, o + 6);
   o += 6;
   const shortName = ascii(data.subarray(o, o + SHORT_NAME_LENGTH));
@@ -183,7 +187,8 @@ export function parsePatch(data: Uint8Array): Patch {
     chunkOrder.push(id);
     switch (id) {
       case 'EDTB':
-        if (len !== numEffects * EDTB_ENTRY_SIZE) throw new PatchFormatError(`EDTB length ${len} ≠ ${numEffects}×24`);
+        if (len !== numEffects * EDTB_ENTRY_SIZE)
+          throw new PatchFormatError(`EDTB length ${len} ≠ ${numEffects}×24`);
         effects = [];
         for (let i = 0; i < numEffects; i++)
           effects.push(decodeEffect(body.subarray(i * EDTB_ENTRY_SIZE, (i + 1) * EDTB_ENTRY_SIZE)));
@@ -279,7 +284,8 @@ export function buildPatch(p: Patch): Uint8Array {
  */
 export function serializePatch(p: Patch, length: number): Uint8Array {
   const built = buildPatch(p);
-  if (built.length > length) throw new PatchFormatError(`Patch is ${built.length} bytes; the pedal holds ${length}`);
+  if (built.length > length)
+    throw new PatchFormatError(`Patch is ${built.length} bytes; the pedal holds ${length}`);
   const out = new Uint8Array(length);
   if (p.origin) out.set(p.origin.subarray(0, length));
   out.set(built);
@@ -307,9 +313,7 @@ export function getName(p: Patch): string {
 
 /** Printable ASCII the pedal's character set supports. */
 export function sanitizeName(name: string): string {
-  return name
-    .replace(/[^\x20-\x7e]/g, '?')
-    .slice(0, NAME_CHARS);
+  return name.replace(/[^\x20-\x7e]/g, '?').slice(0, NAME_CHARS);
 }
 
 export function setName(p: Patch, name: string): void {
@@ -422,7 +426,9 @@ export function createEmptyPatch(name = 'Empty', tempo = 120, volume = 100): Pat
     target: TARGET_MS_PLUS,
     headerUnknown: new Uint8Array(6),
     shortName: ''.padEnd(SHORT_NAME_LENGTH, ' '),
-    effects: [{ enabled: true, id: EMPTY_EFFECT_ID, params: new Array(EDTB_PARAM_WIDTHS.length).fill(0), tail: 0 }],
+    effects: [
+      { enabled: true, id: EMPTY_EFFECT_ID, params: new Array(EDTB_PARAM_WIDTHS.length).fill(0), tail: 0 },
+    ],
     chunkOrder: ['TXJ1', 'TXE1', 'EDTB', 'PRM2', 'NAME'],
     otherChunks: [{ id: 'TXJ1', data: new Uint8Array(0) }],
     descriptionBytes: new Uint8Array(0),

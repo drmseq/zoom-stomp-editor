@@ -4,7 +4,17 @@ import { displayName, slotLabel } from '../format';
 import { Modal } from './Modal';
 
 /** Choose the memory to store the current patch in. */
-export function SaveAsDialog({ slots, current, onClose, onSave }: { slots: (SlotEntry | null)[]; current: number; onClose: () => void; onSave: (slot: number) => void }) {
+export function SaveAsDialog({
+  slots,
+  current,
+  onClose,
+  onSave,
+}: {
+  slots: (SlotEntry | null)[];
+  current: number;
+  onClose: () => void;
+  onSave: (slot: number) => void;
+}) {
   const [target, setTarget] = useState(current);
   return (
     <Modal
@@ -24,7 +34,13 @@ export function SaveAsDialog({ slots, current, onClose, onSave }: { slots: (Slot
       <label className="label-caps mb-2 block" htmlFor="save-target">
         Memory
       </label>
-      <select id="save-target" className="field w-full" value={target} onChange={(e) => setTarget(Number(e.target.value))} size={12}>
+      <select
+        id="save-target"
+        className="field w-full"
+        value={target}
+        onChange={(e) => setTarget(Number(e.target.value))}
+        size={12}
+      >
         {slots.map((s, i) => (
           <option key={i} value={i}>
             {slotLabel(i)} {s ? displayName(s.name) : '…'}

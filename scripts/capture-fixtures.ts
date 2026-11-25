@@ -16,7 +16,9 @@ const transport = await openJzzTransport();
 const device = new ZoomDevice(transport);
 try {
   const info = await device.connect();
-  console.log(`Connected: ${info.profile.name} fw ${info.firmware}, ${info.patchCount} patches × ${info.patchLength} bytes`);
+  console.log(
+    `Connected: ${info.profile.name} fw ${info.firmware}, ${info.patchCount} patches × ${info.patchLength} bytes`,
+  );
   const index: { slot: number; name: string; file: string }[] = [];
   const current = await device.readCurrentPatch();
   writeFileSync(`${dir}/current.bin`, current);
@@ -30,7 +32,11 @@ try {
   }
   writeFileSync(
     `${dir}/index.json`,
-    JSON.stringify({ device: info.profile.name, firmware: info.firmware, patchLength: info.patchLength, slots: index }, null, 1),
+    JSON.stringify(
+      { device: info.profile.name, firmware: info.firmware, patchLength: info.patchLength, slots: index },
+      null,
+      1,
+    ),
   );
   console.log(`\nWrote ${index.length} slots + current patch to ${dir}`);
 } finally {

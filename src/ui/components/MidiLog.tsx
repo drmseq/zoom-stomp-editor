@@ -18,17 +18,32 @@ export function MidiLog({ onClose }: { onClose: () => void }) {
         <Icon name="terminal" size={14} className="text-ink-faint" />
         <span className="font-semibold">MIDI log</span>
         <span className="text-ink-faint">{device.log.length} messages</span>
-        <span className={device.rejectedCount ? 'text-danger' : 'text-ink-faint'} data-testid="rejected-count">
+        <span
+          className={device.rejectedCount ? 'text-danger' : 'text-ink-faint'}
+          data-testid="rejected-count"
+        >
           {device.rejectedCount} rejected by allowlist
         </span>
-        <button type="button" className="icon-btn ml-auto size-6" onClick={onClose} aria-label="Close MIDI log">
+        <button
+          type="button"
+          className="icon-btn ml-auto size-6"
+          onClick={onClose}
+          aria-label="Close MIDI log"
+        >
           <Icon name="x" size={14} />
         </button>
       </div>
       <ol className="overflow-y-auto px-3 py-1.5 font-mono text-[11px] leading-5">
         {entries.map((e, i) => (
-          <li key={i} className={e.dir === 'rejected' ? 'text-danger' : e.dir === 'out' ? 'text-accent' : 'text-ink-muted'}>
-            <span className="mr-2 inline-block w-14 text-ink-faint">{e.dir === 'out' ? '→ out' : e.dir === 'in' ? '← in' : '✕ ref'}</span>
+          <li
+            key={i}
+            className={
+              e.dir === 'rejected' ? 'text-danger' : e.dir === 'out' ? 'text-accent' : 'text-ink-muted'
+            }
+          >
+            <span className="mr-2 inline-block w-14 text-ink-faint">
+              {e.dir === 'out' ? '→ out' : e.dir === 'in' ? '← in' : '✕ ref'}
+            </span>
             {e.hex}
           </li>
         ))}

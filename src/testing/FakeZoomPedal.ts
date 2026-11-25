@@ -47,7 +47,9 @@ export class FakeZoomPedal implements MidiTransport {
     this.patchLength = this.profile.patchLength;
     this.slots =
       opts.slots?.map((s) => s.slice()) ??
-      Array.from({ length: this.profile.patchCount }, () => serializePatch(createEmptyPatch(), this.patchLength));
+      Array.from({ length: this.profile.patchCount }, () =>
+        serializePatch(createEmptyPatch(), this.patchLength),
+      );
     this.firmware = opts.firmware ?? '1.00';
     this.currentSlot = opts.currentSlot ?? 0;
     this.editBuffer = this.slots[this.currentSlot].slice();
@@ -92,7 +94,21 @@ export class FakeZoomPedal implements MidiTransport {
   switchPatch(slot: number) {
     this.load(slot);
     const [bank, program] = M.slotToBankProgram(slot, this.profile.perBank);
-    this.reply(new Uint8Array([0xf0, 0x52, 0x00, D, 0x64, 0x26, 0x00, 0x00, ...toSevenBitBytes(bank, 2), ...toSevenBitBytes(program, 2), 0xf7]));
+    this.reply(
+      new Uint8Array([
+        0xf0,
+        0x52,
+        0x00,
+        D,
+        0x64,
+        0x26,
+        0x00,
+        0x00,
+        ...toSevenBitBytes(bank, 2),
+        ...toSevenBitBytes(program, 2),
+        0xf7,
+      ]),
+    );
   }
 
   /** Messages received of a given shape, e.g. sysexWith(0x64, 0x20). */
@@ -149,7 +165,22 @@ export class FakeZoomPedal implements MidiTransport {
     }
     if (m[1] === 0x7e) {
       const fw = Array.from(this.firmware, (c) => c.charCodeAt(0));
-      this.reply(new Uint8Array([0xf0, 0x7e, 0x00, 0x06, 0x02, 0x52, this.profile.familyId, 0x00, this.profile.modelId, 0x00, ...fw, 0xf7]));
+      this.reply(
+        new Uint8Array([
+          0xf0,
+          0x7e,
+          0x00,
+          0x06,
+          0x02,
+          0x52,
+          this.profile.familyId,
+          0x00,
+          this.profile.modelId,
+          0x00,
+          ...fw,
+          0xf7,
+        ]),
+      );
       return;
     }
     const b = m.subarray(4, m.length - 1);
@@ -161,13 +192,24 @@ export class FakeZoomPedal implements MidiTransport {
         this.editMode = false;
         return this.ack();
       case 0x44: {
-        const body = [0x43, ...toSevenBitBytes(this.slots.length, 2), ...toSevenBitBytes(this.patchLength, 2), ...toSevenBitBytes(this.slots.length, 2), ...toSevenBitBytes(this.profile.perBank, 2), 0x02];
+        const body = [
+          0x43,
+          ...toSevenBitBytes(this.slots.length, 2),
+          ...toSevenBitBytes(this.patchLength, 2),
+          ...toSevenBitBytes(this.slots.length, 2),
+          ...toSevenBitBytes(this.profile.perBank, 2),
+          0x02,
+        ];
         while (body.length < 24) body.push(0);
         return this.reply(new Uint8Array([0xf0, 0x52, 0x00, D, ...body, 0xf7]));
       }
       case 0x33: {
         const [bank, program] = M.slotToBankProgram(this.currentSlot, this.profile.perBank);
-        return this.reply(new Uint8Array([0xb0, 0x00, 0x00]), new Uint8Array([0xb0, 0x20, bank]), new Uint8Array([0xc0, program]));
+        return this.reply(
+          new Uint8Array([0xb0, 0x00, 0x00]),
+          new Uint8Array([0xb0, 0x20, bank]),
+          new Uint8Array([0xc0, program]),
+        );
       }
       case 0x46: {
         const bank = fromSevenBitBytes(b.subarray(3, 5));
@@ -175,7 +217,9 @@ export class FakeZoomPedal implements MidiTransport {
         const slot = bank * this.profile.perBank + program;
         const data = this.slots[slot];
         if (!data) return;
-        return this.reply(this.dump([0x45, 0x00, 0x00, ...b.subarray(3, 7), ...toSevenBitBytes(data.length, 2)], data));
+        return this.reply(
+          this.dump([0x45, 0x00, 0x00, ...b.subarray(3, 7), ...toSevenBitBytes(data.length, 2)], data),
+        );
       }
       case 0x45: {
         const bank = fromSevenBitBytes(b.subarray(3, 5));
@@ -193,7 +237,10 @@ export class FakeZoomPedal implements MidiTransport {
         return;
       }
       case 0x64:
-        if (b[1] === 0x13) return this.reply(this.dump([0x64, 0x12, 0x01, ...toSevenBitBytes(this.patchLength, 2)], this.editBuffer));
+        if (b[1] === 0x13)
+          return this.reply(
+            this.dump([0x64, 0x12, 0x01, ...toSevenBitBytes(this.patchLength, 2)], this.editBuffer),
+          );
         // Like the real MS-70CDR+ (fw 1.00), a `64 12 01` upload is silently ignored.
         if (b[1] === 0x20) {
           const slot = b[3];
@@ -206,7 +253,9 @@ export class FakeZoomPedal implements MidiTransport {
           } else if (slot < M.MAX_EFFECT_SLOTS) {
             this.applyParam(slot, param, value);
           }
-          return this.reply(new Uint8Array([0xf0, 0x52, 0x00, D, 0x64, 0x20, 0x01, ...b.subarray(3, 10), 0xf7]));
+          return this.reply(
+            new Uint8Array([0xf0, 0x52, 0x00, D, 0x64, 0x20, 0x01, ...b.subarray(3, 10), 0xf7]),
+          );
         }
         return;
       default:

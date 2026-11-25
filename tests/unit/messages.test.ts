@@ -98,13 +98,33 @@ describe('parseIncoming', () => {
 
   it('distinguishes knob turns, acks, tempo, slot select, name edits and patch changes', () => {
     expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 00 01 03 0A 00 00 00 00 F7'), D)).toEqual({
-      kind: 'param', slot: 1, param: 3, value: 10, accepted: false,
+      kind: 'param',
+      slot: 1,
+      param: 3,
+      value: 10,
+      accepted: false,
     });
-    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 01 01 03 0A 00 00 00 00 F7'), D)).toMatchObject({ accepted: true });
-    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 00 64 02 78 00 00 00 00 F7'), D)).toEqual({ kind: 'tempo', bpm: 120 });
-    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 00 64 01 03 00 00 00 00 F7'), D)).toEqual({ kind: 'effectSelected', slot: 3 });
-    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 00 5F 02 41 00 00 00 00 F7'), D)).toEqual({ kind: 'nameChar', index: 2, char: 0x41 });
-    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 26 00 00 05 00 09 00 F7'), D)).toEqual({ kind: 'bankProgram', bank: 5, program: 9 });
+    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 01 01 03 0A 00 00 00 00 F7'), D)).toMatchObject({
+      accepted: true,
+    });
+    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 00 64 02 78 00 00 00 00 F7'), D)).toEqual({
+      kind: 'tempo',
+      bpm: 120,
+    });
+    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 00 64 01 03 00 00 00 00 F7'), D)).toEqual({
+      kind: 'effectSelected',
+      slot: 3,
+    });
+    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 20 00 5F 02 41 00 00 00 00 F7'), D)).toEqual({
+      kind: 'nameChar',
+      index: 2,
+      char: 0x41,
+    });
+    expect(M.parseIncoming(fromHex('F0 52 00 6E 64 26 00 00 05 00 09 00 F7'), D)).toEqual({
+      kind: 'bankProgram',
+      bank: 5,
+      program: 9,
+    });
     expect(M.parseIncoming(fromHex('F0 52 00 6E 00 00 F7'), D)).toEqual({ kind: 'ack' });
     expect(M.parseIncoming(fromHex('C0 08'), D)).toEqual({ kind: 'programChange', program: 8 });
     expect(M.parseIncoming(fromHex('B0 20 09'), D)).toEqual({ kind: 'bankSelect', msb: false, value: 9 });

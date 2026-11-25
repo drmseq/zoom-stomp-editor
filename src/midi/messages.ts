@@ -55,7 +55,13 @@ export function uploadCurrentPatch(d: number, data: Uint8Array, patchLength: num
 export const packedLength = (length8: number) => length8 + Math.ceil(length8 / 7);
 
 /** Store 8-bit patch data (padded to patchLength) into a memory slot. */
-export function writeSlot(d: number, slot: number, perBank: number, data: Uint8Array, patchLength: number): Uint8Array {
+export function writeSlot(
+  d: number,
+  slot: number,
+  perBank: number,
+  data: Uint8Array,
+  patchLength: number,
+): Uint8Array {
   const [bank, program] = slotToBankProgram(slot, perBank);
   const padded = pad(data, patchLength);
   return sx(
@@ -98,7 +104,8 @@ export function slotToBankProgram(slot: number, perBank: number): [bank: number,
 }
 
 function pad(data: Uint8Array, length: number): Uint8Array {
-  if (data.length > length) throw new Error(`Patch data (${data.length} bytes) exceeds patch length ${length}`);
+  if (data.length > length)
+    throw new Error(`Patch data (${data.length} bytes) exceeds patch length ${length}`);
   const out = new Uint8Array(length);
   out.set(data);
   return out;
@@ -122,7 +129,13 @@ export type Incoming =
   | { kind: 'unknown'; data: Uint8Array };
 
 function isZoom(data: Uint8Array, d: number) {
-  return data.length >= 6 && data[0] === 0xf0 && data[1] === ZOOM_MANUFACTURER_ID && data[2] === 0x00 && data[3] === d;
+  return (
+    data.length >= 6 &&
+    data[0] === 0xf0 &&
+    data[1] === ZOOM_MANUFACTURER_ID &&
+    data[2] === 0x00 &&
+    data[3] === d
+  );
 }
 
 function match(data: Uint8Array, offset: number, bytes: number[]) {
@@ -150,7 +163,12 @@ export function parseIncoming(data: Uint8Array, d: number): Incoming {
     return { kind: 'bankSelect', msb: data[1] === 0x00, value: data[2] };
   if ((status & 0xf0) === 0xc0) return { kind: 'programChange', program: data[1] };
 
-  if (match(data, 0, [0xf0, 0x7e]) && data[3] === 0x06 && data[4] === 0x02 && data[5] === ZOOM_MANUFACTURER_ID) {
+  if (
+    match(data, 0, [0xf0, 0x7e]) &&
+    data[3] === 0x06 &&
+    data[4] === 0x02 &&
+    data[5] === ZOOM_MANUFACTURER_ID
+  ) {
     const firmware = String.fromCharCode(...data.subarray(10, data.length - 1)).replace(/\0/g, '');
     return { kind: 'identity', familyId: data[6], modelId: data[8], firmware };
   }
@@ -179,7 +197,8 @@ export function parseIncoming(data: Uint8Array, d: number): Incoming {
     const slot = data[7];
     const param = data[8];
     const value = fromSevenBitBytes(data.subarray(9, data.length - 1).subarray(0, 5));
-    if (data[6] === 0x00 && slot === GLOBAL_SLOT && param === GLOBAL_PARAM_TEMPO) return { kind: 'tempo', bpm: value };
+    if (data[6] === 0x00 && slot === GLOBAL_SLOT && param === GLOBAL_PARAM_TEMPO)
+      return { kind: 'tempo', bpm: value };
     if (data[6] === 0x00 && slot === GLOBAL_SLOT && param === GLOBAL_PARAM_CURRENT_EFFECT)
       return { kind: 'effectSelected', slot: value };
     if (data[6] === 0x00 && slot === NAME_CHAR_SLOT) return { kind: 'nameChar', index: param, char: data[9] };
@@ -222,11 +241,15 @@ export function isAllowedOutgoing(data: Uint8Array, d: number): boolean {
     const slot = b[3];
     const param = b[4];
     if (slot < MAX_EFFECT_SLOTS) return true;
-    if (slot === GLOBAL_SLOT && (param === GLOBAL_PARAM_TEMPO || param === GLOBAL_PARAM_CURRENT_EFFECT)) return true;
+    if (slot === GLOBAL_SLOT && (param === GLOBAL_PARAM_TEMPO || param === GLOBAL_PARAM_CURRENT_EFFECT))
+      return true;
     return false;
   }
   // Edit-buffer upload: 28 + a whole 7-bit packed patch (MS Plus patches are 848 bytes → 970).
-  if (b[0] === 0x28) return b.length - 1 >= packedLength(512) && b.length - 1 <= packedLength(1024) && (b.length - 1) % 8 !== 1;
+  if (b[0] === 0x28)
+    return (
+      b.length - 1 >= packedLength(512) && b.length - 1 <= packedLength(1024) && (b.length - 1) % 8 !== 1
+    );
   if (match(b, 0, [0x45, 0x00, 0x00]) && b.length > 14) {
     const len8 = fromSevenBitBytes(b.subarray(7, 9));
     return b.length === 9 + len8 + Math.ceil(len8 / 7) + 5;

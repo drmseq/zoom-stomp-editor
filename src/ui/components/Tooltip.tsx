@@ -1,4 +1,13 @@
-import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  cloneElement,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 interface TooltipProps {
@@ -16,7 +25,14 @@ interface TooltipProps {
  * Hover / focus tooltip rendered in a portal (so scroll containers never clip it).
  * Escape closes it. The trigger gets aria-describedby pointing at the tooltip.
  */
-export function Tooltip({ content, children, delay = 350, disabled = false, width = 320, placement = 'bottom' }: TooltipProps) {
+export function Tooltip({
+  content,
+  children,
+  delay = 350,
+  disabled = false,
+  width = 320,
+  placement = 'bottom',
+}: TooltipProps) {
   const id = useId();
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -28,7 +44,11 @@ export function Tooltip({ content, children, delay = 350, disabled = false, widt
     if (!el) return;
     const r = el.getBoundingClientRect();
     if (placement === 'left') setPos({ x: Math.max(8, r.left - width - 12), y: r.top });
-    else setPos({ x: Math.max(8, Math.min(window.innerWidth - width - 8, r.left + r.width / 2 - width / 2)), y: r.bottom + 8 });
+    else
+      setPos({
+        x: Math.max(8, Math.min(window.innerWidth - width - 8, r.left + r.width / 2 - width / 2)),
+        y: r.bottom + 8,
+      });
   };
 
   // Once rendered, flip above / clamp so the whole tooltip stays on screen.
@@ -37,7 +57,8 @@ export function Tooltip({ content, children, delay = 350, disabled = false, widt
     const h = tip.current.offsetHeight;
     const r = anchor.current.getBoundingClientRect();
     let y = pos.y;
-    if (y + h > window.innerHeight - 8) y = placement === 'bottom' && r.top - h - 8 > 8 ? r.top - h - 8 : window.innerHeight - h - 8;
+    if (y + h > window.innerHeight - 8)
+      y = placement === 'bottom' && r.top - h - 8 > 8 ? r.top - h - 8 : window.innerHeight - h - 8;
     y = Math.max(8, y);
     if (y !== pos.y) setPos({ ...pos, y });
   }, [pos, placement]);

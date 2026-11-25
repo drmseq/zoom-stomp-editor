@@ -1,4 +1,5 @@
-export type Category = 'dynamics' | 'filter' | 'drive' | 'amp' | 'modulation' | 'sfx' | 'delay' | 'reverb' | 'other';
+export type Category =
+  'dynamics' | 'filter' | 'drive' | 'amp' | 'modulation' | 'sfx' | 'delay' | 'reverb' | 'other';
 
 export interface ParamDef {
   name: string;

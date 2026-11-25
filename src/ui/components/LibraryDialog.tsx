@@ -33,7 +33,13 @@ export function LibraryDialog({ onClose }: { onClose: () => void }) {
           void saveCurrent();
         }}
       >
-        <input className="field flex-1" placeholder="Name (defaults to the patch name)" value={name} onChange={(e) => setName(e.target.value)} aria-label="Library entry name" />
+        <input
+          className="field flex-1"
+          placeholder="Name (defaults to the patch name)"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          aria-label="Library entry name"
+        />
         <button type="submit" className="btn btn-primary" disabled={!patchName}>
           <Icon name="save" size={16} /> Save current patch
         </button>
@@ -65,7 +71,19 @@ export function LibraryDialog({ onClose }: { onClose: () => void }) {
               >
                 Load
               </button>
-              <button type="button" className="icon-btn" title="Download as file" aria-label={`Download ${e.name}`} onClick={() => downloadFile(`${displayName(e.name)}.json`, patchToJson(e.device, e.name, e.data), 'application/json')}>
+              <button
+                type="button"
+                className="icon-btn"
+                title="Download as file"
+                aria-label={`Download ${e.name}`}
+                onClick={() =>
+                  downloadFile(
+                    `${displayName(e.name)}.json`,
+                    patchToJson(e.device, e.name, e.data),
+                    'application/json',
+                  )
+                }
+              >
                 <Icon name="download" size={16} />
               </button>
               <button
@@ -73,7 +91,12 @@ export function LibraryDialog({ onClose }: { onClose: () => void }) {
                 className="icon-btn hover:text-danger"
                 aria-label={`Delete ${e.name}`}
                 onClick={async () => {
-                  const ok = await confirm({ title: 'Delete from library?', body: `“${displayName(e.name)}” will be removed from this browser.`, confirmLabel: 'Delete', danger: true });
+                  const ok = await confirm({
+                    title: 'Delete from library?',
+                    body: `“${displayName(e.name)}” will be removed from this browser.`,
+                    confirmLabel: 'Delete',
+                    danger: true,
+                  });
                   if (!ok) return;
                   await deleteFromLibrary(e.id);
                   await refresh();

@@ -27,7 +27,12 @@ export type DropAction =
  *   pedal → pedal             = reorder
  *   pedal → trash             = delete
  */
-export function resolveDrop(activeId: string | number, overId: string | number | null | undefined, keys: string[], activeCount: number): DropAction {
+export function resolveDrop(
+  activeId: string | number,
+  overId: string | number | null | undefined,
+  keys: string[],
+  activeCount: number,
+): DropAction {
   if (overId == null) return null;
   const src = parseDragId(activeId);
   const over = String(overId);
@@ -35,7 +40,10 @@ export function resolveDrop(activeId: string | number, overId: string | number |
     if (over.startsWith('gap:')) return { type: 'add', index: Number(over.slice(4)), effectId: src.effectId };
     if (over === BOARD_ID) return { type: 'add', index: activeCount, effectId: src.effectId };
     const idx = keys.indexOf(over);
-    if (idx >= 0) return activeCount === 0 ? { type: 'add', index: 0, effectId: src.effectId } : { type: 'replace', index: idx, effectId: src.effectId };
+    if (idx >= 0)
+      return activeCount === 0
+        ? { type: 'add', index: 0, effectId: src.effectId }
+        : { type: 'replace', index: idx, effectId: src.effectId };
     return null;
   }
   const from = keys.indexOf(src.key);

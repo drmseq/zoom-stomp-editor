@@ -3,7 +3,17 @@ import { CATEGORY_LABEL, idHex } from '../../devices/catalog';
 import { Modal } from './Modal';
 
 /** All effects of one category side by side, so you can see why one chorus beats another for a job. */
-export function CompareDialog({ profile, category, onClose, onAdd }: { profile: DeviceProfile; category: Category; onClose: () => void; onAdd: (id: number) => void }) {
+export function CompareDialog({
+  profile,
+  category,
+  onClose,
+  onAdd,
+}: {
+  profile: DeviceProfile;
+  category: Category;
+  onClose: () => void;
+  onAdd: (id: number) => void;
+}) {
   const list = [...profile.effects.values()].filter((e) => e.category === category);
   return (
     <Modal title={`Compare ${CATEGORY_LABEL[category]} (${list.length})`} onClose={onClose} width="max-w-6xl">
@@ -27,13 +37,20 @@ export function CompareDialog({ profile, category, onClose, onAdd }: { profile: 
                 </th>
                 <td className="py-2.5 pr-4 text-ink-muted">
                   {i?.modeledAfter}
-                  {i?.inferred && <span className="ml-1 text-[10px] text-ink-faint uppercase">(inferred)</span>}
+                  {i?.inferred && (
+                    <span className="ml-1 text-[10px] text-ink-faint uppercase">(inferred)</span>
+                  )}
                 </td>
                 <td className="py-2.5 pr-4 text-ink-muted">{i?.character}</td>
                 <td className="py-2.5 pr-4 text-ink-muted">{i?.bestFor}</td>
                 <td className="py-2.5 pr-4 text-ink-muted">{i?.vsSiblings}</td>
                 <td className="py-2.5">
-                  <button type="button" className="btn btn-ghost h-7 px-2 text-xs" onClick={() => onAdd(e.id)} aria-label={`Add ${i?.title ?? e.name}`}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost h-7 px-2 text-xs"
+                    onClick={() => onAdd(e.id)}
+                    aria-label={`Add ${i?.title ?? e.name}`}
+                  >
                     Add
                   </button>
                 </td>

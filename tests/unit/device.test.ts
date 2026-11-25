@@ -115,7 +115,9 @@ describe('ZoomDevice ↔ simulated pedal', () => {
 
   it('refuses to send anything outside the allowlist', async () => {
     const { pedal, device } = await setup();
-    expect(() => device.send(new Uint8Array([0xf0, 0x52, 0x00, 0x6e, 0x5b, 0xf7]))).toThrow(RejectedMessageError);
+    expect(() => device.send(new Uint8Array([0xf0, 0x52, 0x00, 0x6e, 0x5b, 0xf7]))).toThrow(
+      RejectedMessageError,
+    );
     expect(device.rejectedCount).toBe(1);
     expect(pedal.received.some((m) => m[4] === 0x5b)).toBe(false);
     expect(device.log.at(-1)?.dir).toBe('rejected');
@@ -142,7 +144,9 @@ describe('ZoomDevice ↔ simulated pedal', () => {
       throw new Error('SecurityError');
     });
     expect('error' in denied && denied.error).toMatch(/denied/);
-    const empty = await openWebMidiTransport(async () => ({ inputs: new Map(), outputs: new Map() }) as unknown as MIDIAccess);
+    const empty = await openWebMidiTransport(
+      async () => ({ inputs: new Map(), outputs: new Map() }) as unknown as MIDIAccess,
+    );
     expect('error' in empty && empty.error).toMatch(/No Zoom/);
   });
 });

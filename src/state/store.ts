@@ -81,7 +81,8 @@ export interface EditorState {
 
 let keyCounter = 0;
 const newKey = () => `fx${++keyCounter}`;
-const ptcfHex = (p: Patch | Uint8Array) => toHex(p instanceof Uint8Array ? p.subarray(0, p[4] | (p[5] << 8)) : buildPatch(p));
+const ptcfHex = (p: Patch | Uint8Array) =>
+  toHex(p instanceof Uint8Array ? p.subarray(0, p[4] | (p[5] << 8)) : buildPatch(p));
 const UNDO_LIMIT = 100;
 const COALESCE_MS = 1500;
 const SELECT_SETTLE_MS = 150;
@@ -109,7 +110,8 @@ export const editorStore = createStore<EditorState>()((set, get) => {
         d?.transport.close();
         set({
           status: 'error',
-          error: 'The pedal was disconnected. It will reconnect automatically when it is back (or click Connect pedal).',
+          error:
+            'The pedal was disconnected. It will reconnect automatically when it is back (or click Connect pedal).',
           device: null,
           info: null,
           patch: null,
@@ -119,7 +121,12 @@ export const editorStore = createStore<EditorState>()((set, get) => {
           undoStack: [],
           redoStack: [],
         });
-      } else if (port.state === 'connected' && lostConnection && get().status !== 'connected' && get().status !== 'connecting') {
+      } else if (
+        port.state === 'connected' &&
+        lostConnection &&
+        get().status !== 'connected' &&
+        get().status !== 'connecting'
+      ) {
         if (reconnectTimer) clearTimeout(reconnectTimer);
         // Both ports re-appear in quick succession and the pedal needs a moment to boot.
         reconnectTimer = setTimeout(() => {
@@ -161,7 +168,13 @@ export const editorStore = createStore<EditorState>()((set, get) => {
   function setPatch(patch: Patch | null, keys?: string[], extra: Partial<EditorState> = {}) {
     const k = keys ?? (patch ? patch.effects.map(() => newKey()) : []);
     const selected = patch ? Math.min(extra.selected ?? get().selected, patch.effects.length - 1) : 0;
-    set({ patch, keys: k, ...extra, selected: Math.max(0, selected), dirty: computeDirty(patch, get().slots, extra.currentSlot ?? get().currentSlot) });
+    set({
+      patch,
+      keys: k,
+      ...extra,
+      selected: Math.max(0, selected),
+      dirty: computeDirty(patch, get().slots, extra.currentSlot ?? get().currentSlot),
+    });
   }
 
   function pushUndo(tag?: string) {
@@ -195,7 +208,10 @@ export const editorStore = createStore<EditorState>()((set, get) => {
     }
   }
 
-  async function structural(label: string, make: (p: Patch, keys: string[]) => { patch: Patch; keys: string[]; selected?: number }) {
+  async function structural(
+    label: string,
+    make: (p: Patch, keys: string[]) => { patch: Patch; keys: string[]; selected?: number },
+  ) {
     const { patch, keys } = get();
     if (!patch) return;
     let next: { patch: Patch; keys: string[]; selected?: number };
@@ -310,7 +326,8 @@ export const editorStore = createStore<EditorState>()((set, get) => {
         });
         const patch = parsePatch(data);
         setPatch(patch, undefined, { selected: getEditSlot(patch), currentSlot });
-        if (typeof window !== 'undefined') (window as unknown as { __zoomDevice?: ZoomDevice }).__zoomDevice = device;
+        if (typeof window !== 'undefined')
+          (window as unknown as { __zoomDevice?: ZoomDevice }).__zoomDevice = device;
         void get().loadAllSlots();
       } catch (e) {
         transport.close();
@@ -326,7 +343,15 @@ export const editorStore = createStore<EditorState>()((set, get) => {
       lostConnection = false;
       if (reconnectTimer) clearTimeout(reconnectTimer);
       await get().device?.close();
-      set({ status: 'disconnected', device: null, info: null, patch: null, keys: [], slots: [], dirty: false });
+      set({
+        status: 'disconnected',
+        device: null,
+        info: null,
+        patch: null,
+        keys: [],
+        slots: [],
+        dirty: false,
+      });
     },
 
     async reloadPatch() {
@@ -356,7 +381,11 @@ export const editorStore = createStore<EditorState>()((set, get) => {
           }
           const slots = [...get().slots];
           for (const [i, e] of found) slots[i] = e;
-          set({ slots, slotsLoading: { done: Math.min(total, start + BATCH), total }, dirty: computeDirty(get().patch, slots, get().currentSlot) });
+          set({
+            slots,
+            slotsLoading: { done: Math.min(total, start + BATCH), total },
+            dirty: computeDirty(get().patch, slots, get().currentSlot),
+          });
           return true;
         });
         if (!ok || get().device !== d) break;
@@ -441,7 +470,11 @@ export const editorStore = createStore<EditorState>()((set, get) => {
       await structural('Removing effect', (p, keys) => {
         const patch = ops.removeEffect(p, index);
         const k = keys.filter((_, i) => i !== index);
-        return { patch, keys: k.length ? k : [newKey()], selected: Math.max(0, Math.min(get().selected, patch.effects.length - 1)) };
+        return {
+          patch,
+          keys: k.length ? k : [newKey()],
+          selected: Math.max(0, Math.min(get().selected, patch.effects.length - 1)),
+        };
       });
     },
 
@@ -612,4 +645,5 @@ export function useEditor<T>(selector: (s: EditorState) => T): T {
 }
 
 // Debug handle (also used by the acceptance run): window.__editorStore
-if (typeof window !== 'undefined') (window as unknown as { __editorStore?: typeof editorStore }).__editorStore = editorStore;
+if (typeof window !== 'undefined')
+  (window as unknown as { __editorStore?: typeof editorStore }).__editorStore = editorStore;

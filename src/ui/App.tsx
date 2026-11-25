@@ -67,8 +67,9 @@ function Editor() {
         title: `Overwrite memory ${slotLabel(slot)}?`,
         body: (
           <p>
-            Memory {slotLabel(slot)} currently holds <strong className="text-ink">“{there ? displayName(there.name) : 'unknown'}”</strong>. It will be replaced
-            by this patch. This cannot be undone (but you can make a backup first).
+            Memory {slotLabel(slot)} currently holds{' '}
+            <strong className="text-ink">“{there ? displayName(there.name) : 'unknown'}”</strong>. It will be
+            replaced by this patch. This cannot be undone (but you can make a backup first).
           </p>
         ),
         confirmLabel: 'Overwrite',
@@ -118,7 +119,12 @@ function Editor() {
       } else if (mod && e.key.toLowerCase() === 's') {
         e.preventDefault();
         void save();
-      } else if (!typing && !mod && (e.key === 'Delete' || e.key === 'Backspace') && t.closest('[aria-roledescription="effect pedal"]')) {
+      } else if (
+        !typing &&
+        !mod &&
+        (e.key === 'Delete' || e.key === 'Backspace') &&
+        t.closest('[aria-roledescription="effect pedal"]')
+      ) {
         e.preventDefault();
         void store.removeEffect(editorStore.getState().selected);
       }
@@ -141,7 +147,12 @@ function Editor() {
   };
 
   const drag = dragId ? parseDragId(dragId) : null;
-  const overlayDef = drag?.kind === 'lib' ? s.profile.effects.get(drag.effectId) : drag?.kind === 'fx' ? s.profile.effects.get(patch.effects[s.keys.indexOf(drag.key)]?.id ?? -1) : undefined;
+  const overlayDef =
+    drag?.kind === 'lib'
+      ? s.profile.effects.get(drag.effectId)
+      : drag?.kind === 'fx'
+        ? s.profile.effects.get(patch.effects[s.keys.indexOf(drag.key)]?.id ?? -1)
+        : undefined;
 
   return (
     <DndContext
@@ -156,13 +167,29 @@ function Editor() {
         setOverId(null);
       }}
       accessibility={{
-        screenReaderInstructions: { draggable: 'Press space or enter to pick up a pedal, use the arrow keys to move it, and press space or enter again to drop it.' },
+        screenReaderInstructions: {
+          draggable:
+            'Press space or enter to pick up a pedal, use the arrow keys to move it, and press space or enter again to drop it.',
+        },
       }}
     >
       <div className="flex h-full flex-col">
-        <Header onSave={() => save()} onSaveAs={() => setDialog('saveAs')} onBackup={() => setDialog('backup')} onLibrary={() => setDialog('library')} onToggleLog={() => setShowLog((v) => !v)} />
+        <Header
+          onSave={() => save()}
+          onSaveAs={() => setDialog('saveAs')}
+          onBackup={() => setDialog('backup')}
+          onLibrary={() => setDialog('library')}
+          onToggleLog={() => setShowLog((v) => !v)}
+        />
         <div className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(0,1fr)_20rem] gap-3 p-3">
-          <PatchList slots={s.slots} current={s.currentSlot} dirty={s.dirty} loading={s.slotsLoading} onSelect={selectSlot} onReload={() => store.loadAllSlots(true)} />
+          <PatchList
+            slots={s.slots}
+            current={s.currentSlot}
+            dirty={s.dirty}
+            loading={s.slotsLoading}
+            onSelect={selectSlot}
+            onReload={() => store.loadAllSlots(true)}
+          />
           <main className="flex min-h-0 flex-col gap-3 overflow-y-auto">
             <Pedalboard
               patch={patch}
@@ -186,7 +213,12 @@ function Editor() {
             />
             {showLog && <MidiLog onClose={() => setShowLog(false)} />}
           </main>
-          <EffectBrowser profile={s.profile} canAdd={(id) => canAddEffect(patch, s.profile, id)} onAdd={addAfterSelection} onCompare={setCompare} />
+          <EffectBrowser
+            profile={s.profile}
+            canAdd={(id) => canAddEffect(patch, s.profile, id)}
+            onAdd={addAfterSelection}
+            onCompare={setCompare}
+          />
         </div>
       </div>
       <DragOverlay dropAnimation={{ duration: 200, easing: 'ease-out' }}>
@@ -210,7 +242,14 @@ function Editor() {
           }}
         />
       )}
-      {dialog === 'saveAs' && <SaveAsDialog slots={s.slots} current={s.currentSlot} onClose={() => setDialog(null)} onSave={(slot) => save(slot)} />}
+      {dialog === 'saveAs' && (
+        <SaveAsDialog
+          slots={s.slots}
+          current={s.currentSlot}
+          onClose={() => setDialog(null)}
+          onSave={(slot) => save(slot)}
+        />
+      )}
       {dialog === 'backup' && <BackupDialog onClose={() => setDialog(null)} />}
       {dialog === 'library' && <LibraryDialog onClose={() => setDialog(null)} />}
     </DndContext>

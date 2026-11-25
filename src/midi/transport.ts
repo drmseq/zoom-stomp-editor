@@ -81,9 +81,12 @@ export async function openWebMidiTransport(
   try {
     access = await request({ sysex: true });
   } catch (err) {
-    return { error: `MIDI access was denied (${(err as Error).message ?? err}). Allow MIDI + SysEx for this site.` };
+    return {
+      error: `MIDI access was denied (${(err as Error).message ?? err}). Allow MIDI + SysEx for this site.`,
+    };
   }
   const ports = findZoomPorts(access);
-  if (!ports) return { error: 'No Zoom MS Plus pedal found. Connect it over USB and press Connect again.', access };
+  if (!ports)
+    return { error: 'No Zoom MS Plus pedal found. Connect it over USB and press Connect again.', access };
   return { transport: new WebMidiTransport(ports.input, ports.output), access };
 }

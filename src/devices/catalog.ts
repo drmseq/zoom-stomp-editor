@@ -24,7 +24,17 @@ export function categoryOf(id: number): Category {
   }
 }
 
-export const CATEGORY_ORDER: Category[] = ['dynamics', 'filter', 'drive', 'amp', 'modulation', 'sfx', 'delay', 'reverb', 'other'];
+export const CATEGORY_ORDER: Category[] = [
+  'dynamics',
+  'filter',
+  'drive',
+  'amp',
+  'modulation',
+  'sfx',
+  'delay',
+  'reverb',
+  'other',
+];
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   dynamics: 'Dynamics',

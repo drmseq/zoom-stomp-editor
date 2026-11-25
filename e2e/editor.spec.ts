@@ -28,7 +28,9 @@ const pedalIds = (page: Page) =>
   });
 
 const forbidden = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __fakePedal: { forbidden: unknown[] } }).__fakePedal.forbidden.length);
+  page.evaluate(
+    () => (window as unknown as { __fakePedal: { forbidden: unknown[] } }).__fakePedal.forbidden.length,
+  );
 
 async function drag(page: Page, from: Locator, to: Locator | { x: number; y: number }, dx = 0) {
   const a = (await from.boundingBox())!;
@@ -58,16 +60,22 @@ test('connects to the (simulated) pedal and lists its patches', async ({ page })
 
 test('knob edits go to the pedal', async ({ page }) => {
   await page.getByTestId('pedal-1').click();
-  const knob = page.getByLabel('Stereo Chorus parameters').getByRole('slider', { name: 'Stereo Chorus Depth' });
+  const knob = page
+    .getByLabel('Stereo Chorus parameters')
+    .getByRole('slider', { name: 'Stereo Chorus Depth' });
   await knob.focus();
   await page.keyboard.press('End');
   await expect(knob).toHaveAttribute('aria-valuenow', '100');
-  await expect.poll(() => page.evaluate(() => (window as unknown as W).__fakePedal.editPatch.effects[1].params[0])).toBe(100);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as W).__fakePedal.editPatch.effects[1].params[0]))
+    .toBe(100);
 });
 
 test('footswitch toggles the effect', async ({ page }) => {
   await page.getByRole('button', { name: /Stereo Delay on — toggle/ }).click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as W).__fakePedal.editPatch.effects[2].enabled)).toBe(false);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as W).__fakePedal.editPatch.effects[2].enabled))
+    .toBe(false);
   await expect(page.getByText('Edited')).toBeVisible();
 });
 
@@ -121,7 +129,9 @@ test('save writes the edit buffer into the memory slot', async ({ page }) => {
   await expect(page.getByText('Edited')).toBeHidden();
   const stored = await page.evaluate(() => {
     const p = (window as unknown as W).__fakePedal;
-    return Array.from(p.slots[0].subarray(0, 300)).join() === Array.from(p.editBuffer.subarray(0, 300)).join();
+    return (
+      Array.from(p.slots[0].subarray(0, 300)).join() === Array.from(p.editBuffer.subarray(0, 300)).join()
+    );
   });
   expect(stored).toBe(true);
 });
@@ -129,7 +139,10 @@ test('save writes the edit buffer into the memory slot', async ({ page }) => {
 test('backup downloads all 100 patches; restore writes chosen ones back', async ({ page }) => {
   await expect(page.getByTestId('slot-99')).toContainText('USER-001', { timeout: 15_000 });
   await page.getByRole('button', { name: 'Backup' }).click();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Download backup/ }).click()]);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Download backup/ }).click(),
+  ]);
   expect(download.suggestedFilename()).toMatch(/^MS-70CDR\+-backup-.*\.json$/);
   const file = await download.path();
   const json = JSON.parse(readFileSync(file!, 'utf8'));
@@ -137,25 +150,34 @@ test('backup downloads all 100 patches; restore writes chosen ones back', async 
   expect(json.slots).toHaveLength(100);
   expect(json.slots[12].name).toBe('Pop Chorus');
 
-  // Clobber memory 013 on the pedal, then restore just that one from the file.
+  // Clobber memories 013, 014 and 015 on the pedal, then restore just those from the file.
   await page.evaluate(() => {
     const p = (window as unknown as W).__fakePedal;
-    p.slots[12] = p.slots[80].slice();
+    for (const i of [12, 13, 14]) p.slots[i] = p.slots[80].slice();
   });
   await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Backup' }).click();
   await page.getByTestId('restore-file').setInputFiles(file!);
   await page.getByRole('checkbox', { name: 'Select all' }).check();
   await page.getByRole('checkbox', { name: 'Select all' }).uncheck();
-  await page.getByRole('checkbox', { name: 'Restore Pop Chorus' }).check();
-  await page.getByRole('button', { name: 'Write 1 to pedal…' }).click();
-  await page.getByRole('dialog', { name: /Overwrite 1 patch memory/ }).getByRole('button', { name: 'Overwrite' }).click();
-  await expect(page.getByText('Restored 1 patch')).toBeVisible();
-  const name = await page.evaluate(() => {
-    const d = (window as unknown as W).__fakePedal.slots[12] as Uint8Array;
-    return String.fromCharCode(...d.subarray(26, 36)).trim();
-  });
-  expect(name).toBe('Pop Chorus');
+  for (const n of ['Pop Chorus', 'Deep Blue', 'Dual Reverb'])
+    await page.getByRole('checkbox', { name: `Restore ${n}` }).check();
+  await page.getByRole('button', { name: 'Write 3 to pedal…' }).click();
+  const confirm = page.getByRole('dialog', { name: /Overwrite 3 patch memories/ });
+  await expect(confirm).toContainText('013, 014, 015');
+  await confirm.getByRole('button', { name: 'Overwrite' }).click();
+  await expect(page.getByText('Restored 3 patches')).toBeVisible();
+  const names = await page.evaluate(() =>
+    [12, 13, 14].map((i) =>
+      String.fromCharCode(
+        ...((window as unknown as W).__fakePedal.slots[i] as Uint8Array).subarray(26, 36),
+      ).trim(),
+    ),
+  );
+  expect(names).toEqual(['Pop Chorus', 'Deep Blue', 'Dual Rever']); // 10-char short names in the PTCF header
+  // what was overwritten went to the browser library first
+  await page.getByRole('button', { name: 'Library' }).click();
+  await expect(page.getByText(/Auto-backup of memory 013 before restore/)).toBeVisible();
 });
 
 test('tooltips explain every effect in the library', async ({ page }) => {

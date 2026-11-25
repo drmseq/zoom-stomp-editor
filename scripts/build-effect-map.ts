@@ -40,7 +40,8 @@ for (const id of Object.keys(data).sort()) {
       const start = Number(values[0]);
       const isRange =
         values.every((v) => /^-?\d+$/.test(v)) && values.every((v, i) => Number(v) === start + i);
-      if (values.length !== p.max + 1) throw new Error(`${e.name}.${p.name}: ${values.length} values, max ${p.max}`);
+      if (values.length !== p.max + 1)
+        throw new Error(`${e.name}.${p.name}: ${values.length} values, max ${p.max}`);
       return isRange
         ? { name: p.name, max: p.max, default: p.default, min: start }
         : { name: p.name, max: p.max, default: p.default, values };

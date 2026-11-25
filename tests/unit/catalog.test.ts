@@ -11,8 +11,14 @@ describe('MS-70CDR+ effect catalog', () => {
   it('has all 150 effects in the expected categories', () => {
     expect(effects).toHaveLength(150);
     const count = (c: string) => effects.filter((e) => e.category === c).length;
-    expect({ dyn: count('dynamics'), flt: count('filter'), mod: count('modulation'), sfx: count('sfx'), dly: count('delay'), rev: count('reverb') })
-      .toEqual({ dyn: 13, flt: 23, mod: 43, sfx: 9, dly: 29, rev: 33 });
+    expect({
+      dyn: count('dynamics'),
+      flt: count('filter'),
+      mod: count('modulation'),
+      sfx: count('sfx'),
+      dly: count('delay'),
+      rev: count('reverb'),
+    }).toEqual({ dyn: 13, flt: 23, mod: 43, sfx: 9, dly: 29, rev: 33 });
   });
 
   it.each(effects.map((e) => [e.name, e]))('%s has consistent parameter definitions', (_, e) => {
@@ -59,7 +65,14 @@ describe('effect descriptions (tooltips)', () => {
 
   it.each(effects.map((e) => [e.name, idHex(e.id)]))('%s has all five fields filled in', (_, hex) => {
     const i = MS70CDRP.info[hex];
-    for (const field of ['zoomText', 'modeledAfter', 'character', 'bestFor', 'vsSiblings', 'title'] as const) {
+    for (const field of [
+      'zoomText',
+      'modeledAfter',
+      'character',
+      'bestFor',
+      'vsSiblings',
+      'title',
+    ] as const) {
       expect(i?.[field], `${hex}.${field}`).toBeTruthy();
       expect(i[field].trim().length, `${hex}.${field}`).toBeGreaterThan(field === 'title' ? 1 : 3);
     }
