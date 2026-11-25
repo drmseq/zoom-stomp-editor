@@ -2,7 +2,7 @@
 
 Browser patch editor for the **Zoom MS-70CDR+** (MS Plus series) over Web MIDI, built with
 React + TypeScript + Vite. Start with README.md for user-facing docs and the architecture map.
-This file records what was learned the hard way.
+This file records what was learned the hard way. Open work lives in TODO.md.
 
 ## Commands
 
