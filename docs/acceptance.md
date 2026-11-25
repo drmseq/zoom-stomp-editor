@@ -37,3 +37,27 @@ Issues found during the run and fixed:
 - Keyboard-focus scrolling in the library closed tooltips. They now follow the anchor.
 - After the pedal was power-cycled the app still looked connected. It now detects
   USB unplug and replug and reconnects automatically.
+
+### Re-check after the right-to-left layout change (same day)
+
+The pedalboard was mirrored to match the pedal: stereo IN L/R on the right, OUT L/R on the
+left, effect 1 rightmost. It was re-verified on the real pedal (memory 100, edit buffer only,
+nothing saved). Every step was checked by reading the pedal's edit buffer back:
+
+- Layout: effect 1 is rightmost; the Input jacks are right of the chain and the Output jacks left of it.
+- Drag a library effect into the input-side gap: inserted as effect 1.
+- Drag effect 1 onto effect 3: it moves to position 3.
+- Drop a library effect on effect 2: its type is replaced.
+- "Move toward output": the selected effect moves one step toward the output.
+- Drag to the remove zone: the effect is deleted.
+- 0 messages rejected. Memory 100 was then reloaded, so the edits were discarded. Its stored
+  patch is identical to the pre-run capture. The pedal was returned to memory 099.
+
+### Note on full 848-byte dumps
+
+A dump of a memory is 848 bytes. Only the first `length` bytes (the PTCF chunk, 252 for
+memory 100) are the stored patch. The rest comes from a RAM buffer that each read only
+partly overwrites, so it holds fragments of patches read earlier. Reading memory 100 after
+099 and after 005 gave 27 and 43 differing bytes respectively, all after byte 252, and
+containing pieces of "Shimmer Reverb+" and "Bomber+". The tail therefore depends on the
+pedal's read history since boot, not on what is stored, and cannot be reproduced on demand.
