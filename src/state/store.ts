@@ -7,7 +7,7 @@
  */
 import { createStore, useStore } from 'zustand';
 import { ZoomDevice, type DeviceEvent, type DeviceInfo } from '../midi/ZoomDevice';
-import { openWebMidiTransport, type MidiTransport } from '../midi/transport';
+import { ZOOM_PORT_PATTERN, openWebMidiTransport, type MidiTransport } from '../midi/transport';
 import { MS70CDRP } from '../devices/ms70cdrp/profile';
 import type { DeviceProfile } from '../devices/types';
 import * as ops from '../patch/ops';
@@ -55,7 +55,7 @@ export interface EditorState {
   redoStack: Snapshot[];
 
   connect(mode?: 'midi' | 'demo'): Promise<void>;
-  connectWith(transport: MidiTransport, demo?: boolean): Promise<void>;
+  connectWith(transport: MidiTransport, demo?: boolean, access?: MIDIAccess): Promise<void>;
   disconnect(): Promise<void>;
   reloadPatch(): Promise<void>;
   loadAllSlots(force?: boolean): Promise<void>;
@@ -88,6 +88,49 @@ const SELECT_SETTLE_MS = 150;
 
 export const editorStore = createStore<EditorState>()((set, get) => {
   let unsubscribe: (() => void) | null = null;
+  let unwatchAccess: (() => void) | null = null;
+  let lostConnection = false;
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * Follow USB hot-plug: if the pedal disappears (unplugged, switched off) drop the
+   * connection and say so; when it comes back, reconnect automatically.
+   */
+  function watchAccess(access: MIDIAccess) {
+    unwatchAccess?.();
+    const onState = (ev: Event) => {
+      const port = (ev as MIDIConnectionEvent).port;
+      if (!port || !ZOOM_PORT_PATTERN.test(port.name ?? '')) return;
+      if (port.state === 'disconnected' && get().status === 'connected') {
+        lostConnection = true;
+        unsubscribe?.();
+        unsubscribe = null;
+        const d = get().device;
+        d?.transport.close();
+        set({
+          status: 'error',
+          error: 'The pedal was disconnected. It will reconnect automatically when it is back (or click Connect pedal).',
+          device: null,
+          info: null,
+          patch: null,
+          keys: [],
+          slots: [],
+          dirty: false,
+          undoStack: [],
+          redoStack: [],
+        });
+      } else if (port.state === 'connected' && lostConnection && get().status !== 'connected' && get().status !== 'connecting') {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        // Both ports re-appear in quick succession and the pedal needs a moment to boot.
+        reconnectTimer = setTimeout(() => {
+          lostConnection = false;
+          void get().connect('midi');
+        }, 1500);
+      }
+    };
+    access.addEventListener('statechange', onState);
+    unwatchAccess = () => access.removeEventListener('statechange', onState);
+  }
   let nameTimer: ReturnType<typeof setTimeout> | null = null;
   let queue: Promise<unknown> = Promise.resolve();
   let noticeId = 0;
@@ -235,12 +278,19 @@ export const editorStore = createStore<EditorState>()((set, get) => {
         });
       }
       const res = await openWebMidiTransport();
-      if ('error' in res) return set({ status: 'error', error: res.error });
-      return get().connectWith(res.transport, false);
+      if ('error' in res) {
+        if (res.access) {
+          lostConnection = true; // wait for the pedal to be plugged in
+          watchAccess(res.access);
+        }
+        return set({ status: 'error', error: res.error });
+      }
+      return get().connectWith(res.transport, false, res.access);
     },
 
-    async connectWith(transport, demo = false) {
+    async connectWith(transport, demo = false, access) {
       set({ status: 'connecting', error: null, demo });
+      if (access) watchAccess(access);
       const device = new ZoomDevice(transport);
       try {
         const info = await device.connect();
@@ -271,6 +321,10 @@ export const editorStore = createStore<EditorState>()((set, get) => {
     async disconnect() {
       unsubscribe?.();
       unsubscribe = null;
+      unwatchAccess?.();
+      unwatchAccess = null;
+      lostConnection = false;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
       await get().device?.close();
       set({ status: 'disconnected', device: null, info: null, patch: null, keys: [], slots: [], dirty: false });
     },
@@ -556,3 +610,6 @@ export const editorStore = createStore<EditorState>()((set, get) => {
 export function useEditor<T>(selector: (s: EditorState) => T): T {
   return useStore(editorStore, selector);
 }
+
+// Debug handle (also used by the acceptance run): window.__editorStore
+if (typeof window !== 'undefined') (window as unknown as { __editorStore?: typeof editorStore }).__editorStore = editorStore;

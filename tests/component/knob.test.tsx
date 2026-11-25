@@ -25,7 +25,15 @@ describe('Knob', () => {
     fireEvent.keyDown(s, { key: 'End' });
     fireEvent.keyDown(s, { key: 'Home' });
     fireEvent.doubleClick(s);
-    expect(onChange.mock.calls.map((c) => c[0])).toEqual([51, 49, 60, 100, 0, delay.params[2].default]);
+    expect(onChange.mock.calls.map((c) => c[0])).toEqual([51, 50, 60, 100, 0, delay.params[2].default]);
+  });
+
+  it('accumulates a burst of key presses that arrive before a re-render', () => {
+    const onChange = vi.fn();
+    render(<Knob param={delay.params[2]} value={10} onChange={onChange} />);
+    const s = screen.getByRole('slider');
+    for (let i = 0; i < 25; i++) fireEvent.keyDown(s, { key: 'ArrowUp' });
+    expect(onChange).toHaveBeenLastCalledWith(35);
   });
 
   it('follows vertical drags and never leaves the range', () => {

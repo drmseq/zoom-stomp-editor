@@ -5,7 +5,7 @@ drag-and-drop and rename is sent to the pedal straight away over USB MIDI. You c
 save, back up and restore all 100 patch memories. Hover any effect to see the real pedal it
 models, what it sounds like, where it fits and why to pick it over its siblings.
 
-![layout: patch list · pedalboard + parameters · effect library](docs/screenshot.png)
+![layout: patch list · pedalboard + parameters · effect library](docs/screenshot.jpg)
 
 ## Quick start
 

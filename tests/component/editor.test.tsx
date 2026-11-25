@@ -165,6 +165,20 @@ describe('editor ↔ simulated pedal', () => {
     await waitFor(() => expect(parsePatch(pedal.slots[0]).effects[1].params[0]).toBe(pedal.editPatch.effects[1].params[0]));
   });
 
+  it('notices when the pedal is unplugged and reconnects when it returns', async () => {
+    const { createFakeMidiAccess } = await import('../../src/testing/FakeZoomPedal');
+    pedal = new FakeZoomPedal({ slots: fixtureSlots(), currentSlot: 3 });
+    const access = createFakeMidiAccess(pedal) as MIDIAccess & { setPlugged(on: boolean): void };
+    Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => access, configurable: true });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Connect pedal' }));
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Phase Room'));
+    act(() => access.setPlugged(false));
+    expect(await screen.findByRole('alert')).toHaveTextContent('The pedal was disconnected');
+    act(() => access.setPlugged(true));
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Patch name' })).toHaveValue('Phase Room'), { timeout: 4000 });
+  });
+
   it('never sends a message outside the allowlist', async () => {
     await connect(0);
     fireEvent.click(screen.getByTestId('pedal-0'));

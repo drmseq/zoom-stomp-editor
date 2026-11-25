@@ -96,7 +96,9 @@ export function Pedalboard({ patch, keys, profile, selected, dragKind, overId, o
         {real.length === 0 && (
           <div className="flex h-40 w-80 flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong px-6 text-center text-sm text-ink-muted">
             <Icon name="plus" className="mb-2 text-ink-faint" />
-            This patch is empty. Drag an effect here from the library, or press its <span className="kbd mx-1">+</span> button.
+            <p>
+              This patch is empty. Drag an effect here from the library, or press its <span className="kbd mx-0.5">+</span> button.
+            </p>
           </div>
         )}
         <span className="label-caps ml-2 [writing-mode:vertical-rl]">Output</span>

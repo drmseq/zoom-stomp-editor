@@ -247,9 +247,19 @@ export function createFakeMidiAccess(pedal: FakeZoomPedal): MIDIAccess {
     close: async () => output,
     clear: () => undefined,
   }) as unknown as MIDIOutput;
-  return Object.assign(new EventTarget(), {
+  const access = Object.assign(new EventTarget(), {
     inputs: new Map([['fake-in', input]]),
     outputs: new Map([['fake-out', output]]),
     sysexEnabled: true,
-  }) as unknown as MIDIAccess;
+  });
+  /** Test helper: simulate unplugging (false) or re-plugging (true) the pedal. */
+  (access as unknown as { setPlugged: (on: boolean) => void }).setPlugged = (on: boolean) => {
+    for (const port of [input, output] as unknown as { state: string }[]) {
+      port.state = on ? 'connected' : 'disconnected';
+      const ev = new Event('statechange');
+      Object.defineProperty(ev, 'port', { value: port });
+      access.dispatchEvent(ev);
+    }
+  };
+  return access as unknown as MIDIAccess;
 }

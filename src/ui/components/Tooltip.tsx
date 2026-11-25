@@ -51,16 +51,25 @@ export function Tooltip({ content, children, delay = 350, disabled = false, widt
     setPos(null);
   };
 
+  const visible = pos !== null;
   useEffect(() => {
-    if (!pos) return;
+    if (!visible) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && hide();
+    // Follow the anchor when a list scrolls (e.g. keyboard focus scrolling it into view);
+    // close only if the anchor has left the viewport.
+    const onScroll = () => {
+      const r = anchor.current?.getBoundingClientRect();
+      if (!r || r.bottom < 0 || r.top > window.innerHeight) hide();
+      else place();
+    };
     window.addEventListener('keydown', onKey);
-    window.addEventListener('scroll', hide, true);
+    window.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('scroll', hide, true);
+      window.removeEventListener('scroll', onScroll, true);
     };
-  }, [pos]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
   useEffect(() => {
     if (disabled) hide();

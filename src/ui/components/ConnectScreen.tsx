@@ -32,7 +32,9 @@ export function ConnectScreen() {
         <ul className="mx-auto mt-10 max-w-md space-y-2 text-left text-sm text-ink-muted">
           <li className="flex gap-2">
             <Icon name="check" size={16} className="mt-0.5 shrink-0 text-success" />
-            Connect the pedal with a USB cable, then click <em>Connect pedal</em> and allow MIDI with SysEx access.
+            <span>
+              Connect the pedal with a USB cable, then click <em>Connect pedal</em> and allow MIDI with SysEx access.
+            </span>
           </li>
           <li className="flex gap-2">
             <Icon name="check" size={16} className="mt-0.5 shrink-0 text-success" />

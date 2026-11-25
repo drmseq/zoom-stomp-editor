@@ -1,4 +1,4 @@
-import { useCallback, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
 import type { ParamDef } from '../../devices/types';
 import { formatValue } from '../../devices/catalog';
 
@@ -42,11 +42,19 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
   const c = px / 2;
   const r = c - 3;
 
-  const set = useCallback((v: number) => {
+  // Latest value, so bursts of events (key repeat, wheel, fast drags) accumulate even
+  // before React re-renders with the new prop.
+  const current = useRef(value);
+  useEffect(() => {
+    current.current = value;
+  }, [value]);
+  const set = (v: number) => {
     const n = clamp(v);
-    if (n !== value) onChange(n);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, onChange, param.max]);
+    if (n !== current.current) {
+      current.current = n;
+      onChange(n);
+    }
+  };
 
   const onPointerDown = (e: PointerEvent) => {
     e.stopPropagation(); // do not start a pedal drag
@@ -65,7 +73,7 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
   const onWheel = (e: WheelEvent) => {
     if (document.activeElement !== e.currentTarget) return; // only when focused, so page scroll still works
     e.preventDefault();
-    set(value + (e.deltaY < 0 ? 1 : -1) * Math.max(1, Math.round(max / 100)));
+    set(current.current + (e.deltaY < 0 ? 1 : -1) * Math.max(1, Math.round(max / 100)));
   };
   const onKeyDown = (e: KeyboardEvent) => {
     // Keys on a knob must not start a pedal drag, but app shortcuts (Ctrl/Cmd+…) still bubble.
@@ -74,7 +82,7 @@ export function Knob({ param, value, onChange, color = 'var(--color-accent)', si
     const step: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: big, PageDown: -big };
     if (e.key in step) {
       e.preventDefault();
-      set(value + step[e.key]);
+      set(current.current + step[e.key]);
     } else if (e.key === 'Home') {
       e.preventDefault();
       set(0);
