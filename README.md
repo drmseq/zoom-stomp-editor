@@ -31,11 +31,11 @@ MIDI log.
 
 ### Browser support
 
-| Browser | Status |
-|---|---|
-| Chrome / Edge / Brave / Opera (desktop) | ✅ Web MIDI with SysEx |
-| Firefox | ⚠️ Web MIDI is gated behind a site-permission add-on; untested |
-| Safari / iOS | ❌ no Web MIDI |
+| Browser                                 | Status                                                         |
+| --------------------------------------- | -------------------------------------------------------------- |
+| Chrome / Edge / Brave / Opera (desktop) | ✅ Web MIDI with SysEx                                         |
+| Firefox                                 | ⚠️ Web MIDI is gated behind a site-permission add-on; untested |
+| Safari / iOS                            | ❌ no Web MIDI                                                 |
 
 Web MIDI needs a secure context: `localhost` or HTTPS. `npm run build` produces a static
 site in `dist/` that you can host on any HTTPS server.
@@ -45,43 +45,46 @@ site in `dist/` that you can host on any HTTPS server.
 This was developed and verified on firmware **1.00**. zoom-explorer reports the same protocol
 on 1.10/1.20. Zoom's firmware updates (from zoomcorp.com) are optional, but they fix bugs
 and add effects. New effects will show as "Unknown" until `effects.json` is regenerated
-(see *Adding a pedal or new effects*).
+(see _Adding a pedal or new effects_).
 
 ## Using it
 
-| You want to… | Do this |
-|---|---|
-| Change a parameter | Drag a knob up/down (Shift = fine), use the mouse wheel or arrow keys on a focused knob, or double-click to reset |
-| Bypass an effect | Click its footswitch, or **On/Bypassed** in the parameter panel |
-| Add an effect | Drag it from the library into a **+** gap in the chain, or press its **+** (inserts after the selected pedal) |
-| Change an effect's type | Drag a library effect **onto** a pedal |
-| Reorder | Drag a pedal; or select it and use ◀ (toward output) / ▶ (toward input) in the panel; or focus it, press Space, use the arrows, press Space again |
-| Remove | Drag a pedal to **Drop here to remove**, press Delete on a focused pedal, or use 🗑 |
-| Undo / redo | Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y). Covers knob moves, structure, name and tempo |
-| Save | Ctrl+S or **Save** stores it in the current memory. **▾** saves to another memory (asks before overwriting) |
-| Switch patch | Click it in the patch list. If you have unsaved edits, it asks whether to discard or save them first |
-| Compare effects | **Compare …** in the library shows every algorithm of a category side by side |
-| Reset to factory | **Factory reset** lists every memory as *Factory* or *Changed* (changed ones also get a small ring in the patch list). Tick the memories to reset and restore. Only those are rewritten; your settings and other memories are untouched, and each overwritten patch is copied to the library first |
-| Back up / restore | **Backup** downloads all 100 memories (.json or .syx); restore lets you pick which patches go into which memories |
-| Keep extra patches | **Library** stores patches in the browser (IndexedDB). Overwritten memories are auto-saved there before every restore |
+| You want to…            | Do this                                                                                                                                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Change a parameter      | Drag a knob up/down (Shift = fine), use the mouse wheel or arrow keys on a focused knob, or double-click to reset                                                                                                                                                                                  |
+| Bypass an effect        | Click its footswitch, or **On/Bypassed** in the parameter panel. Line Selector can't be bypassed: its switch picks **Next effect** or **Output**, and the effects it skips are greyed out                                                                                                          |
+| Bypass the whole chain  | **Bypass all** (top right of the pedalboard) or **B**. Press again to bring back exactly the effects that were on                                                                                                                                                                                  |
+| Add an effect           | Drag it from the library into a **+** gap in the chain, or press its **+** (inserts after the selected pedal)                                                                                                                                                                                      |
+| Change an effect's type | Drag a library effect **onto** a pedal                                                                                                                                                                                                                                                             |
+| Reorder                 | Drag a pedal; or select it and use **← OUT** / **IN →** in the panel; or focus it, press Space, use the arrows, press Space again                                                                                                                                                                  |
+| Remove                  | Drag a pedal to **Drop here to remove**, press Delete on a focused pedal, or use 🗑                                                                                                                                                                                                                 |
+| Special footswitch      | A badge on the pedal (**Hold**, **Momentary**, **Foot trigger**, **Tap tempo**…) shows when the pedal's footswitch does more than on/off; the panel explains it and highlights the setting that controls it                                                                                        |
+| Undo / redo             | Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y). Covers knob moves, structure, name and tempo                                                                                                                                                                                                                       |
+| Save                    | Ctrl+S or **Save** stores it in the current memory. **▾** saves to another memory (asks before overwriting)                                                                                                                                                                                        |
+| Switch patch            | Click it in the patch list. If you have unsaved edits, it asks whether to discard or save them first                                                                                                                                                                                               |
+| Compare effects         | **Compare …** in the library shows every algorithm of a category side by side                                                                                                                                                                                                                      |
+| Reset to factory        | **Factory reset** lists every memory as _Factory_ or _Changed_ (changed ones also get a small ring in the patch list). Tick the memories to reset and restore. Only those are rewritten; your settings and other memories are untouched, and each overwritten patch is copied to the library first |
+| Back up / restore       | **Backup** downloads all 100 memories (.json or .syx); restore lets you pick which patches go into which memories                                                                                                                                                                                  |
+| Keep extra patches      | **Library** stores patches in the browser (IndexedDB). Overwritten memories are auto-saved there before every restore                                                                                                                                                                              |
 
 Things to know:
+
 - The chain is drawn **right → left**, like on the pedal: stereo **IN L/R** on the right, **OUT L/R** on the left, so effect 1 is the rightmost pedal.
 - The pedal holds at most **6 effects** per patch, and only **one BPM** and **one Line
   Selector** module. The UI enforces both.
 - If the pedal shows **PROCESS OVERFLOW**, the combination needs more DSP than the pedal has
   and some effects are bypassed. Swap one of them for a lighter one. The editor does not
-  predict DSP load (see *Limitations*).
+  predict DSP load (see _Limitations_).
 - If the pedal's **AUTO SAVE** is on, the pedal itself stores edits in the current memory.
 
 ## Tests
 
-| Command | What it runs | Needs the pedal? |
-|---|---|---|
-| `npm test` | Unit, integration and component tests (Vitest + jsdom): protocol bytes, PTCF round trip of all 101 captured patches, patch operations, effect catalog and tooltip coverage, device layer against a simulated pedal, React components | no |
-| `npm run e2e` | Playwright in Chromium against `?demo`: connect, knobs, bypass, drag-and-drop add / replace / reorder / delete, undo, save, backup, restore, tooltips | no |
-| `npm run test:hw` | Hardware-in-the-loop on a real MS-70CDR+ over USB (Node + JZZ) | **yes** |
-| `npm run lint` / `npm run typecheck` | ESLint, TypeScript | no |
+| Command                              | What it runs                                                                                                                                                                                                                         | Needs the pedal? |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| `npm test`                           | Unit, integration and component tests (Vitest + jsdom): protocol bytes, PTCF round trip of all 101 captured patches, patch operations, effect catalog and tooltip coverage, device layer against a simulated pedal, React components | no               |
+| `npm run e2e`                        | Playwright in Chromium against `?demo`: connect, knobs, bypass, drag-and-drop add / replace / reorder / delete, undo, save, backup, restore, tooltips                                                                                | no               |
+| `npm run test:hw`                    | Hardware-in-the-loop on a real MS-70CDR+ over USB (Node + JZZ)                                                                                                                                                                       | **yes**          |
+| `npm run lint` / `npm run typecheck` | ESLint, TypeScript                                                                                                                                                                                                                   | no               |
 
 `npm run test:hw` only writes to the **edit buffer** and **memory 100**. Before touching the
 edit buffer it switches to memory 100, so the pedal's AUTO SAVE can't change any other
@@ -123,13 +126,13 @@ src/
 **How edits reach the pedal.** Every edit is applied to an in-memory model of the patch.
 `store.ts` then picks the lightest message that does the job:
 
-| Edit | Message |
-|---|---|
-| Knob / bypass | `F0 52 00 6E 64 20 00 <slot> <param> <value as 5×7 bits> F7`. Param 0 = on/off, 1 = effect type, 2+ = knobs |
-| Effect type | the same message with param 1, then the patch is read back |
-| Tempo | `64 20 00 64 02 <bpm>` |
-| Add / remove / reorder / rename / undo / load | the whole patch is uploaded to the edit buffer (`28 <7-bit patch>`) and read back to verify |
-| Save | `45 00 00 <bank> <program> <length> <7-bit patch> <CRC>` → ack `00 00`, then read back to verify |
+| Edit                                          | Message                                                                                                     |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Knob / bypass                                 | `F0 52 00 6E 64 20 00 <slot> <param> <value as 5×7 bits> F7`. Param 0 = on/off, 1 = effect type, 2+ = knobs |
+| Effect type                                   | the same message with param 1, then the patch is read back                                                  |
+| Tempo                                         | `64 20 00 64 02 <bpm>`                                                                                      |
+| Add / remove / reorder / rename / undo / load | the whole patch is uploaded to the edit buffer (`28 <7-bit patch>`) and read back to verify                 |
+| Save                                          | `45 00 00 <bank> <program> <length> <7-bit patch> <CRC>` → ack `00 00`, then read back to verify            |
 
 Changes made on the pedal itself (knobs, patch switching, name edits) arrive as messages
 and update the UI.
