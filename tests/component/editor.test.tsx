@@ -26,6 +26,13 @@ afterEach(async () => {
 });
 
 describe('editor ↔ simulated pedal', () => {
+  it('credits the author in the footer on every screen', async () => {
+    render(<App />);
+    const link = screen.getByRole('link', { name: 'drmseq' });
+    expect(link).toHaveAttribute('href', 'https://linktr.ee/drmseq');
+    expect(link.closest('footer')).toHaveTextContent('Made by drmseq. 2026');
+  });
+
   it('shows the connect screen first', () => {
     render(<App />);
     expect(screen.getByRole('button', { name: 'Connect pedal' })).toBeInTheDocument();

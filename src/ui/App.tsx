@@ -24,6 +24,7 @@ import { parseDragId, resolveDrop } from './dnd';
 import { displayName, slotLabel } from './format';
 import { ConfirmProvider, useConfirm } from './components/Confirm';
 import { ConnectScreen } from './components/ConnectScreen';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PatchList } from './components/PatchList';
 import { Pedalboard } from './components/Pedalboard';
@@ -285,7 +286,10 @@ export function App() {
   }, []);
   return (
     <ConfirmProvider>
-      {connected ? <Editor /> : <ConnectScreen />}
+      <div className="flex h-full flex-col">
+        <div className="min-h-0 flex-1">{connected ? <Editor /> : <ConnectScreen />}</div>
+        <Footer />
+      </div>
       <Toasts />
     </ConfirmProvider>
   );
