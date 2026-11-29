@@ -28,5 +28,6 @@ Thumbs.db
 # Claude Code local settings
 .claude/settings.local.json
 
-# local agent notes (private)
+# local agent notes and TODO list (private)
 CLAUDE.local.md
+TODO.md
