@@ -7,7 +7,14 @@ models, what it sounds like, where it fits and why to pick it over its siblings.
 
 ![layout: patch list · pedalboard + parameters · effect library](docs/screenshot.jpg)
 
-## Quick start
+## Use it online
+
+**https://drmseq.github.io/zoom-stomp-editor/**. Open it in desktop Chrome or Edge, plug in the
+pedal with USB and click **Connect pedal**. You don't need to install anything. No pedal at hand?
+Try the **[demo](https://drmseq.github.io/zoom-stomp-editor/?demo)**. Every push to `master`
+redeploys the site (`.github/workflows/pages.yml`).
+
+## Run it locally
 
 ```bash
 npm install
