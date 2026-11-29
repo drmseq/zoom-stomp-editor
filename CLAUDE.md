@@ -19,11 +19,11 @@ This file records what was learned the hard way. Open work lives in TODO.md.
 
 Node scripts that use top-level await must be `.mts` (tsx otherwise compiles them to CJS).
 
-## The user and their hardware
+## Test hardware and project rules
 
 - Developed and tested on an MS-70CDR+ with **firmware 1.00** (identity
   `F0 7E 00 06 02 52 6E 00 26 00 "1.00" F7`). The MIDI port name contains `ZOOM MS Plus Series`.
-- **Memory 100 (index 99) is the only memory tests may write**, by agreement. Back it up
+- **Memory 100 (index 99) is the only memory tests may write**. Back it up
   first and restore it afterwards. Its "USER-001" is Zoom's factory content, not a user
   patch (proven by a factory reset on 2026-11-25).
 - **The factory bank** (`src/devices/ms70cdrp/factory-bank.json`, from `tests/fixtures`)
@@ -31,7 +31,7 @@ Node scripts that use top-level await must be `.mts` (tsx otherwise compiles the
   to it, and 001–080 also match Zoom's Patch List PDF. It powers **Factory presets** in the
   UI and the demo pedal. Refresh it with `scripts/build-factory-bank.ts` if new firmware
   ships new presets.
-- The user wants the UI to mirror the pedal: the **signal chain runs right → left**, with
+- The UI mirrors the pedal: the **signal chain runs right → left**, with
   stereo IN L/R on the right, OUT L/R on the left, and effect 1 rightmost.
 - Never approve the Chrome MIDI permission prompt yourself; ask the user to click Allow.
 
