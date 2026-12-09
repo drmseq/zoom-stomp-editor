@@ -6,17 +6,17 @@ This file records what was learned the hard way.
 
 ## Commands
 
-| | |
-|---|---|
-| `npm run dev` | dev server on :5173 (`?demo` = simulated pedal, `?debug` = MIDI log) |
-| `npm test` | unit + integration + component tests (Vitest/jsdom), ~15 s |
-| `npm run e2e` | Playwright/Chromium against `?demo` on :5174 |
-| `npm run test:hw` | **real pedal**, see safety rules below |
-| `npm run lint`, `npm run typecheck`, `npx prettier --check src tests e2e scripts` | |
-| `npm run screenshot` | retake `docs/screenshot.jpg` (README image) from `?demo`; **run after every UI change** |
-| `npm run capture-fixtures` | READ-ONLY dump of every pedal memory into `tests/fixtures/` |
-| `npx tsx scripts/build-factory-bank.ts` | fixtures → `src/devices/ms70cdrp/factory-bank.json` (factory presets + demo) |
-| `npx tsx scripts/build-effect-map.ts` | zoom-explorer map → `src/devices/ms70cdrp/effects.json` (needs `reference/zoom-explorer`) |
+|                                                                                   |                                                                                           |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `npm run dev`                                                                     | dev server on :5173 (`?demo` = simulated pedal, `?debug` = MIDI log)                      |
+| `npm test`                                                                        | unit + integration + component tests (Vitest/jsdom), ~15 s                                |
+| `npm run e2e`                                                                     | Playwright/Chromium against `?demo` on :5174                                              |
+| `npm run test:hw`                                                                 | **real pedal**, see safety rules below                                                    |
+| `npm run lint`, `npm run typecheck`, `npx prettier --check src tests e2e scripts` |                                                                                           |
+| `npm run screenshot`                                                              | retake `docs/screenshot.jpg` (README image) from `?demo`; **run after every UI change**   |
+| `npm run capture-fixtures`                                                        | READ-ONLY dump of every pedal memory into `tests/fixtures/`                               |
+| `npx tsx scripts/build-factory-bank.ts`                                           | fixtures → `src/devices/ms70cdrp/factory-bank.json` (factory presets + demo)              |
+| `npx tsx scripts/build-effect-map.ts`                                             | zoom-explorer map → `src/devices/ms70cdrp/effects.json` (needs `reference/zoom-explorer`) |
 
 Node scripts that use top-level await must be `.mts` (tsx otherwise compiles them to CJS).
 
@@ -129,7 +129,7 @@ for irreversible pedal writes and for discarding edits; everything else relies o
 
 ## Content
 
-Pedal artwork: `src/devices/ms70cdrp/art/<id hex>.png` (format and generation prompt in the
+Pedal artwork: `src/devices/ms70cdrp/art/<id hex>.png` (format in the
 README there; `tests/unit/pedal-art.test.ts` checks names and size).
 The tooltip text lives in `src/devices/ms70cdrp/info/*.ts`, one entry per effect ID.
 `zoomText` is verbatim from Zoom's FX list. A `modeledAfter` ending in ` *` is our

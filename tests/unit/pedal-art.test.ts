@@ -17,12 +17,7 @@ describe('pedal art files', () => {
     }
   });
 
-  it('effects.csv lists every effect once', () => {
-    const files = readFileSync(`${DIR}/effects.csv`, 'utf8')
-      .trim()
-      .split('\n')
-      .slice(1)
-      .map((l) => l.split(',')[0]);
-    expect(files.sort()).toEqual([...known].map((k) => `${k}.png`).sort());
+  it('exist for every effect', () => {
+    expect(pngs.map((f) => f.slice(0, -4)).sort()).toEqual([...known].sort());
   });
 });

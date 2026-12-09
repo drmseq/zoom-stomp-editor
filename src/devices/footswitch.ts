@@ -7,7 +7,7 @@ import type { DeviceProfile, EffectDef } from './types';
  */
 export interface FootswitchRole {
   kind: 'hold' | 'latch' | 'momentary' | 'trigger' | 'pick' | 'tap';
-  /** Short badge text. */
+  /** Short name, shown in the parameter panel. */
   label: string;
   /** One sentence for tooltips. */
   hint: string;
