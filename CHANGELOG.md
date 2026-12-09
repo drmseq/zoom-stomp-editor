@@ -11,7 +11,7 @@ All notable changes to Stomp Editor. The format follows
 ### Added
 
 - Faceplate artwork for all 150 effects: each pedal on the board carries the effect's name
-  in its own lettering, with a motif for its sound, on a cream plate.
+  in its own lettering, with a motif for its sound, printed straight on the pedal.
 
 ### Changed
 
