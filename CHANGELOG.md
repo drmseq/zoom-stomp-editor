@@ -8,6 +8,8 @@ All notable changes to Stomp Editor. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-09
+
 ### Fixed
 
 - Tooltips no longer get stuck on screen when you scroll with the mouse wheel, and only one
@@ -40,5 +42,6 @@ First release. Tested on an MS-70CDR+ with firmware 1.00.
   browser.
 - Hosted on GitHub Pages.
 
-[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/drmseq/zoom-stomp-editor/releases/tag/v1.0.0

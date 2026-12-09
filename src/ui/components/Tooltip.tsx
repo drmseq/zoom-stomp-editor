@@ -118,7 +118,7 @@ export function Tooltip({
   );
   useEffect(() => {
     if (disabled) hide();
-  }, [disabled]);
+  }, [disabled, hide]);
 
   const child = cloneElement(children, {
     ref: (el: HTMLElement | null) => {

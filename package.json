@@ -1,7 +1,7 @@
 {
   "name": "zoom-stomp-editor",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Browser patch editor for the Zoom MS-70CDR+ (MS Plus series) over Web MIDI",
   "scripts": {
