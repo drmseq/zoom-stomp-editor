@@ -106,6 +106,13 @@ blocks sending non-allowlisted messages to the pedal. Don't work around that; as
 - The USB hot-plug handler (`watchAccess` in `src/state/store.ts`) drops the connection
   when the pedal disappears and reconnects about 1.5 s after it returns.
 
+## Versioning
+
+SemVer in `package.json` (the footer shows it), changes in `CHANGELOG.md` (Keep a Changelog).
+Add user-visible changes under `[Unreleased]`. To release: move them under a new version
+heading, `npm version <x.y.z> --no-git-tag-version`, commit, then `git tag vX.Y.Z`.
+Major = breaks saved library/backup files or drops a pedal/firmware.
+
 ## Design system
 
 Tailwind v4 tokens live in `src/ui/theme.css` in three tiers: the Tailwind palette, then

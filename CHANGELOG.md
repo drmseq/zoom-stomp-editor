@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to Stomp Editor. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/): **major** for changes that break saved files
+(library, backups) or drop support for a pedal or firmware, **minor** for new features,
+**patch** for fixes.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-09
+
+First release. Tested on an MS-70CDR+ with firmware 1.00.
+
+### Added
+
+- Web MIDI connection to the Zoom MS-70CDR+, with USB hot-plug reconnect and a simulated
+  pedal (demo mode, `?demo`) with a clear banner.
+- Pedalboard that runs right → left like the pedal: drag-and-drop to add, reorder, replace
+  and remove effects, plus keyboard and **← OUT** / **IN →** buttons.
+- Live knobs (drag, wheel, arrows, double-click to reset) synced both ways with the pedal,
+  patch name and tempo editing, undo/redo.
+- Effect library with all 150 effects, tooltips (Zoom's text plus what each effect is
+  modelled after) and a side-by-side compare view per category.
+- Bypass all (button or **B**), which restores exactly the effects that were on.
+- Line Selector shown as a router (Next effect / Output); skipped effects are greyed out.
+- Badges and explanations for special footswitch functions: hold, latch/momentary, foot
+  trigger, tap tempo.
+- Save to the current or another memory, with a prompt before discarding or overwriting.
+- Factory reset per memory from the verified factory bank, copying each overwritten patch
+  to the library first.
+- Backup and restore of all 100 memories (.json or .syx), and a patch library in the
+  browser.
+- Hosted on GitHub Pages.
+
+[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/drmseq/zoom-stomp-editor/releases/tag/v1.0.0

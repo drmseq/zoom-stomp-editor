@@ -1,3 +1,5 @@
+import { version } from '../../../package.json';
+
 /** Credit line shown under every screen. */
 export function Footer() {
   return (
@@ -11,7 +13,15 @@ export function Footer() {
       >
         drmseq
       </a>
-      . 2026
+      . 2026 ·{' '}
+      <a
+        href="https://github.com/drmseq/zoom-stomp-editor/blob/master/CHANGELOG.md"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline-offset-2 hover:text-accent hover:underline focus-visible:text-accent"
+      >
+        v{version}
+      </a>
     </footer>
   );
 }
