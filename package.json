@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "test:hw": "ZOOM_HW=1 vitest run --config vitest.hw.config.ts",
-    "capture-fixtures": "tsx scripts/capture-fixtures.ts"
+    "capture-fixtures": "tsx scripts/capture-fixtures.ts",
+    "screenshot": "tsx scripts/screenshot.mts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

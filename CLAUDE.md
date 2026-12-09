@@ -13,6 +13,7 @@ This file records what was learned the hard way.
 | `npm run e2e` | Playwright/Chromium against `?demo` on :5174 |
 | `npm run test:hw` | **real pedal**, see safety rules below |
 | `npm run lint`, `npm run typecheck`, `npx prettier --check src tests e2e scripts` | |
+| `npm run screenshot` | retake `docs/screenshot.jpg` (README image) from `?demo`; **run after every UI change** |
 | `npm run capture-fixtures` | READ-ONLY dump of every pedal memory into `tests/fixtures/` |
 | `npx tsx scripts/build-factory-bank.ts` | fixtures → `src/devices/ms70cdrp/factory-bank.json` (factory presets + demo) |
 | `npx tsx scripts/build-effect-map.ts` | zoom-explorer map → `src/devices/ms70cdrp/effects.json` (needs `reference/zoom-explorer`) |
@@ -114,7 +115,8 @@ SemVer in `package.json` (the footer shows it), changes in `CHANGELOG.md` (Keep 
 without an Unreleased section). Every change to the app that gets committed is released in
 the same push: add a dated version section at the top of the changelog plus its compare link
 at the bottom, `npm version <x.y.z> --no-git-tag-version`, commit, `git tag -a vX.Y.Z`, push
-the commit and the tag. Patch = fixes, minor = features, major = breaks saved library/backup
+the commit and the tag. If the UI changed, run `npm run screenshot` and commit
+the new `docs/screenshot.jpg` with the release. Patch = fixes, minor = features, major = breaks saved library/backup
 files or drops a pedal/firmware.
 
 ## Design system
