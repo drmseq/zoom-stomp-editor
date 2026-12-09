@@ -8,6 +8,15 @@ All notable changes to Stomp Editor. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
+### Added
+
+- Pedal art for every effect: a small original drawing in the effect library and in the
+  effect info (tooltip, selected-effect panel, compare view). Each kind of effect has its own
+  symbol (echoes for delays, arcs for reverbs, swirls for phasers and so on), and no two of
+  the 150 effects look the same.
+
 ## [1.0.1] - 2026-12-09
 
 ### Fixed
@@ -42,6 +51,7 @@ First release. Tested on an MS-70CDR+ with firmware 1.00.
   browser.
 - Hosted on GitHub Pages.
 
-[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/drmseq/zoom-stomp-editor/releases/tag/v1.0.0

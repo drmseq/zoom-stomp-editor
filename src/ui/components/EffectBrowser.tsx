@@ -6,6 +6,7 @@ import { libId } from '../dnd';
 import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
 import { EffectInfoCard } from './EffectInfoCard';
+import { EffectArt } from './EffectArt';
 
 interface Props {
   profile: DeviceProfile;
@@ -42,11 +43,7 @@ function Item({
           data-testid={`lib-${idHex(def.id)}`}
           className="flex min-w-0 flex-1 cursor-grab items-center gap-2.5 rounded-md px-2 py-1.5 active:cursor-grabbing"
         >
-          <span
-            className="size-2.5 shrink-0 rounded-full"
-            style={{ background: `var(--color-fx-${def.category})` }}
-            aria-hidden="true"
-          />
+          <EffectArt def={def} size={22} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm text-ink">{title}</span>
             <span className="line-clamp-2 block text-xs text-ink-faint">{info?.modeledAfter}</span>

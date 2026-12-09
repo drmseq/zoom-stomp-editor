@@ -109,7 +109,8 @@ blocks sending non-allowlisted messages to the pedal. Don't work around that; as
 ## Versioning
 
 SemVer in `package.json` (the footer shows it), changes in `CHANGELOG.md` (Keep a Changelog).
-Add user-visible changes under `[Unreleased]`. To release: move them under a new version
+Every change to the app that gets committed is released: bump the version (patch for fixes,
+minor for features), date the changelog entry and tag it in the same push. To release: move them under a new version
 heading, `npm version <x.y.z> --no-git-tag-version`, commit, then `git tag vX.Y.Z`.
 Major = breaks saved library/backup files or drops a pedal/firmware.
 
