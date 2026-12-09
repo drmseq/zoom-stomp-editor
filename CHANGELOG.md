@@ -8,6 +8,13 @@ All notable changes to Stomp Editor. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Tooltips no longer get stuck on screen when you scroll with the mouse wheel, and only one
+  tooltip is shown at a time.
+- While you drag a pedal, the **Bypass all** button no longer overlaps the "Drop here to
+  remove" zone.
+
 ## [1.0.0] - 2026-12-09
 
 First release. Tested on an MS-70CDR+ with firmware 1.00.

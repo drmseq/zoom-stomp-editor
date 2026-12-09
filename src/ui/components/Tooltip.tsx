@@ -1,5 +1,6 @@
 import {
   cloneElement,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -9,6 +10,9 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+
+/** Hides the open tooltip, so only one is ever visible. */
+let hideOpen: (() => void) | null = null;
 
 interface TooltipProps {
   content: ReactNode;
@@ -65,33 +69,53 @@ export function Tooltip({
   const show = (immediate = false) => {
     if (disabled) return;
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(place, immediate ? 0 : delay);
+    timer.current = setTimeout(
+      () => {
+        if (hideOpen !== hide) hideOpen?.();
+        hideOpen = hide;
+        place();
+      },
+      immediate ? 0 : delay,
+    );
   };
-  const hide = () => {
+  // Stable identity: it is the global hideOpen handle and a window listener.
+  const hide = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
+    if (hideOpen === hide) hideOpen = null;
     setPos(null);
-  };
+  }, []);
 
   const visible = pos !== null;
   useEffect(() => {
     if (!visible) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && hide();
-    // Follow the anchor when a list scrolls (e.g. keyboard focus scrolling it into view);
-    // close only if the anchor has left the viewport.
+    // Follow the anchor when keyboard focus scrolls it into view. A wheel scroll moves the
+    // list under a still mouse, and browsers often skip mouseleave then, so close instead.
     const onScroll = () => {
-      const r = anchor.current?.getBoundingClientRect();
-      if (!r || r.bottom < 0 || r.top > window.innerHeight) hide();
+      const el = anchor.current;
+      const r = el?.getBoundingClientRect();
+      const focused = el?.contains(document.activeElement) ?? false;
+      if (!r || !focused || r.bottom < 0 || r.top > window.innerHeight) hide();
       else place();
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('wheel', hide, { capture: true, passive: true });
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('wheel', hide, true);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      if (hideOpen === hide) hideOpen = null;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   useEffect(() => {
     if (disabled) hide();
   }, [disabled]);

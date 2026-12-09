@@ -120,7 +120,8 @@ export function Pedalboard({
         isOver && real.length === 0 ? 'border-accent bg-accent/5' : 'border-line bg-surface-1'
       }`}
     >
-      {effects.length > 0 && (
+      {/* The trash takes this corner while a pedal is dragged. */}
+      {effects.length > 0 && dragKind !== 'fx' && (
         <button
           type="button"
           onClick={onBypassAll}
