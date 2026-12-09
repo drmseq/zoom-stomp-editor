@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '../../src/ui/App';
 import { editorStore } from '../../src/state/store';
@@ -122,6 +122,22 @@ describe('editor ↔ simulated pedal', () => {
     expect(badge).toHaveTextContent(/hold/i);
     fireEvent.click(screen.getByTestId('pedal-2'));
     expect(screen.getByTestId('footswitch-role')).toHaveTextContent(/release it: the effect sound is held/i);
+  });
+
+  it('waits for the pedal to load a changed effect instead of failing on a half-loaded read', async () => {
+    await connect(0);
+    const device = editorStore.getState().device!;
+    const real = device.readCurrentPatch.bind(device);
+    const stale = await real();
+    // As on fw 1.00: first the old effect, then a half-written slot that does not parse.
+    vi.spyOn(device, 'readCurrentPatch')
+      .mockResolvedValueOnce(stale)
+      .mockResolvedValueOnce(new Uint8Array(stale.length).fill(0x7f));
+    await act(() => editorStore.getState().replaceEffect(2, 0x08000110)); // Hold Delay
+    expect(editorStore.getState().notice?.kind).not.toBe('error');
+    expect(editorStore.getState().patch!.effects[2].id).toBe(0x08000110);
+    expect(pedal.editPatch.effects[2].id).toBe(0x08000110);
+    expect(device.readCurrentPatch).toHaveBeenCalledTimes(3);
   });
 
   it('adds an effect from the library with + and refuses a 7th', async () => {

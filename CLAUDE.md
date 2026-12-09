@@ -52,6 +52,8 @@ Header `F0 52 00 6E …`. Every outgoing message must pass `isAllowedOutgoing()`
   2+ = knobs. The pedal echoes `64 20 01 …` when it accepts. Knob turns on the pedal arrive
   as `64 20 00`. Tempo is slot `0x64` param `02`. Selected effect is slot `0x64` param `01`.
   Name edits arrive as `64 20 00 5F <idx> <char>`.
+- After an effect-ID change (param 1) the pedal needs ~100 ms: reads first show the old effect,
+  then a half-written slot (header ID `FFFFFFFF`, does not parse), then the new one. Poll.
 - Patch change from the pedal: `64 26 00 00 bank prog`, or CC0/CC32 + PC. `33` asks for the current program.
 - CRC5 = CRC-32 of the 8-bit data without the final XOR, split into five 7-bit groups.
 - **Dump tail:** a slot dump is always 848 bytes, but only the PTCF chunk (first `length`

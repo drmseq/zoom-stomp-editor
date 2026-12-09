@@ -8,6 +8,14 @@ All notable changes to Stomp Editor. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-09
+
+### Fixed
+
+- Changing an effect on a real pedal no longer fails now and then with "Header ID … ≠ EDTB
+  ID …". The pedal needs about 100 ms to load a new effect; the editor now waits for it
+  instead of reading the half-loaded patch.
+
 ## [1.1.0] - 2026-12-09
 
 ### Added
@@ -51,7 +59,8 @@ First release. Tested on an MS-70CDR+ with firmware 1.00.
   browser.
 - Hosted on GitHub Pages.
 
-[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/drmseq/zoom-stomp-editor/releases/tag/v1.0.0

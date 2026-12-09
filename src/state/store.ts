@@ -101,6 +101,8 @@ const ptcfHex = (p: Patch | Uint8Array) =>
 const UNDO_LIMIT = 100;
 const COALESCE_MS = 1500;
 const SELECT_SETTLE_MS = 150;
+/** Read-backs (50 ms apart) to wait for an effect change to load; it takes ~100 ms on fw 1.00. */
+const EFFECT_LOAD_POLLS = 20;
 
 export const editorStore = createStore<EditorState>()((set, get) => {
   let unsubscribe: (() => void) | null = null;
@@ -562,9 +564,19 @@ export const editorStore = createStore<EditorState>()((set, get) => {
         requireDevice();
         device!.setParam(index, 1, id);
         await device!.flushParams();
-        await new Promise((r) => setTimeout(r, 60));
-        const back = parsePatch(await device!.readCurrentPatch());
-        if (ptcfHex(back) !== ptcfHex(next)) {
+        // The pedal needs ~100 ms to load the effect: until then a read shows the old effect or
+        // a half-written slot (all-ones ID) that does not parse. Poll until the new one shows.
+        let back: Patch | null = null;
+        for (let i = 0; i < EFFECT_LOAD_POLLS && !back; i++) {
+          await new Promise((r) => setTimeout(r, 50));
+          try {
+            const p = parsePatch(await device!.readCurrentPatch());
+            if (p.effects[index]?.id === id) back = p;
+          } catch {
+            // half-loaded slot: read again
+          }
+        }
+        if (!back || ptcfHex(back) !== ptcfHex(next)) {
           // The pedal sets its own defaults; when they differ, push ours so the UI matches.
           await syncWhole(next, k);
         }
