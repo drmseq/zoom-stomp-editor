@@ -126,6 +126,8 @@ for irreversible pedal writes and for discarding edits; everything else relies o
 
 ## Content
 
+Pedal artwork: `src/devices/ms70cdrp/art/<id hex>.png` (format and generation prompt in the
+README there; `tests/unit/pedal-art.test.ts` checks names and size).
 The tooltip text lives in `src/devices/ms70cdrp/info/*.ts`, one entry per effect ID.
 `zoomText` is verbatim from Zoom's FX list. A `modeledAfter` ending in ` *` is our
 inference (rendered as "inferred"). `tests/unit/catalog.test.ts` checks that all 150

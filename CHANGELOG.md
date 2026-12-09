@@ -8,6 +8,18 @@ All notable changes to Stomp Editor. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
+### Added
+
+- Pedals on the board can show artwork between the name plate and the footswitch. The
+  artwork itself is still being made: until it is added, the pedals look as before.
+
+### Removed
+
+- The generated effect icons from 1.1.0, in the effect library and the effect info. They
+  will be replaced by the pedal artwork.
+
 ## [1.1.1] - 2026-12-09
 
 ### Fixed
@@ -59,7 +71,8 @@ First release. Tested on an MS-70CDR+ with firmware 1.00.
   browser.
 - Hosted on GitHub Pages.
 
-[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.0...v1.0.1

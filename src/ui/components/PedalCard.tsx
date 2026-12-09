@@ -7,6 +7,7 @@ import { Knob } from './Knob';
 import type { FootswitchRole } from '../../devices/footswitch';
 import { Tooltip } from './Tooltip';
 import { EffectInfoCard } from './EffectInfoCard';
+import { HAS_PEDAL_ART, pedalArt } from '../pedalArt';
 
 interface PedalCardProps {
   id: string;
@@ -54,6 +55,8 @@ export function PedalCard({
     .slice(0, 4);
   const dark = (!slot.enabled && !router) || skipped;
   const name = info?.title ?? def?.name ?? `Unknown 0x${slot.id.toString(16)}`;
+  const artUrl = pedalArt(slot.id);
+  const art = artUrl && `url("${artUrl}") center / contain no-repeat`;
 
   return (
     <Tooltip
@@ -115,6 +118,16 @@ export function PedalCard({
               {name}
             </div>
           </div>
+          {HAS_PEDAL_ART && (
+            // Black line art printed on the pedal: the PNG is used as a mask, so its own colours
+            // do not matter and it darkens with the pedal when bypassed.
+            <div
+              className="h-12 w-full bg-black/75"
+              style={art ? { mask: art, WebkitMask: art } : { visibility: 'hidden' }}
+              data-testid="pedal-art"
+              aria-hidden="true"
+            />
+          )}
           {/* Same-height slot on every pedal, so the chain stays level: the route switch on
               Line Selector, a SKIPPED tag on effects it cuts off, otherwise empty. */}
           <div className="flex h-[34px] w-full items-center justify-center">
