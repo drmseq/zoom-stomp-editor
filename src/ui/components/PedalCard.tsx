@@ -7,7 +7,7 @@ import { Knob } from './Knob';
 import type { FootswitchRole } from '../../devices/footswitch';
 import { Tooltip } from './Tooltip';
 import { EffectInfoCard } from './EffectInfoCard';
-import { HAS_PEDAL_ART, pedalArt } from '../pedalArt';
+import { pedalArt } from '../pedalArt';
 
 interface PedalCardProps {
   id: string;
@@ -20,7 +20,7 @@ interface PedalCardProps {
   router?: boolean;
   /** Not heard: a Line Selector before it sends the signal straight to the output. */
   skipped?: boolean;
-  /** Special footswitch function (hold, momentary, trigger, tap), shown as a badge. */
+  /** Special footswitch function (hold, momentary, trigger, tap), named in the switch's title. */
   footswitch?: FootswitchRole | null;
   dropTarget: boolean;
   onSelect: () => void;
@@ -67,7 +67,7 @@ export function PedalCard({
       <div
         ref={setNodeRef}
         style={{ transform: CSS.Translate.toString(transform), transition }}
-        className={`group relative flex w-28 shrink-0 flex-col items-center rounded-xl border-2 border-black/40 p-2.5 pb-3 shadow-lg transition-[box-shadow,opacity] duration-200 select-none ${
+        className={`group relative flex w-36 shrink-0 flex-col items-center rounded-xl border-2 border-black/40 px-2 pt-2 pb-2.5 shadow-lg transition-[box-shadow,opacity] duration-200 select-none ${
           isDragging ? 'z-10 opacity-30' : ''
         } shadow-black/40 ${selected ? 'outline-3 outline-offset-3 outline-accent' : ''} ${dropTarget ? 'outline-4 outline-offset-3 outline-white' : ''}`}
         data-testid={`pedal-${index}`}
@@ -93,10 +93,10 @@ export function PedalCard({
         />
         {dark && <div className="absolute inset-0 rounded-[10px] bg-black/45" aria-hidden="true" />}
         <div
-          className={`relative flex w-full ${dark ? 'opacity-60 saturate-50' : ''} flex-col items-center gap-2`}
+          className={`relative flex w-full ${dark ? 'opacity-60 saturate-50' : ''} flex-col items-center gap-1.5`}
         >
           <span
-            className={`size-2.5 rounded-full border border-black/40 ${slot.enabled ? 'bg-rose-500 shadow-[0_0_8px_2px_rgba(244,63,94,0.7)]' : 'bg-zinc-700'}`}
+            className={`size-2 rounded-full border border-black/40 ${slot.enabled ? 'bg-rose-500 shadow-[0_0_8px_2px_rgba(244,63,94,0.7)]' : 'bg-zinc-700'}`}
             aria-hidden="true"
           />
           <div className="grid grid-cols-4 rounded-md bg-black/25 px-1 py-1">
@@ -113,85 +113,63 @@ export function PedalCard({
               />
             ))}
           </div>
-          <div className="min-h-10 w-full rounded-md bg-black/35 px-2 py-1.5 text-center">
-            <div className="text-[11px] leading-tight font-black tracking-tight text-white uppercase drop-shadow">
-              {name}
-            </div>
-          </div>
-          {HAS_PEDAL_ART && (
-            // Black line art printed on the pedal: the PNG is used as a mask, so its own colours
-            // do not matter and it darkens with the pedal when bypassed.
-            <div
-              className="h-12 w-full bg-black/75"
-              style={art ? { mask: art, WebkitMask: art } : { visibility: 'hidden' }}
-              data-testid="pedal-art"
-              aria-hidden="true"
-            />
-          )}
-          {/* Same-height slot on every pedal, so the chain stays level: the route switch on
-              Line Selector, a SKIPPED tag on effects it cuts off, otherwise empty. */}
-          <div className="flex h-[34px] w-full items-center justify-center">
-            {router ? (
-              <div
-                className="grid w-full grid-rows-2 overflow-hidden rounded-md border border-black/40 text-center text-[9px] leading-4 font-bold tracking-wide uppercase"
-                aria-hidden="true"
-              >
-                <span className={slot.enabled ? 'bg-black/70 text-white' : 'bg-black/15 text-black/50'}>
-                  Next effect
-                </span>
-                <span className={!slot.enabled ? 'bg-black/70 text-white' : 'bg-black/15 text-black/50'}>
-                  Output
-                </span>
-              </div>
-            ) : skipped ? (
-              <span className="rounded bg-black/60 px-1.5 text-[9px] leading-4 font-bold tracking-wide text-white uppercase">
-                Skipped
-              </span>
-            ) : (
-              footswitch && (
+          {/* Faceplate (16:9): the PNG's alpha is the ink. The whole pedal stays close to the
+              FX list's 4:5 stompbox drawings. */}
+          <div className="flex aspect-[16/9] w-full items-center justify-center text-center text-zinc-950">
+            {art ? (
+              <>
+                <span className="sr-only">{name}</span>
                 <span
-                  className="flex items-center gap-1 rounded bg-black/60 px-1.5 text-[9px] leading-4 font-bold tracking-wide text-white uppercase"
-                  title={`Footswitch: ${footswitch.hint}`}
-                  data-testid="footswitch-badge"
-                >
-                  <svg viewBox="0 0 12 12" className="size-2.5" aria-hidden="true">
-                    <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                    <circle cx="6" cy="6" r="2" fill="currentColor" />
-                  </svg>
-                  {footswitch.label}
-                </span>
-              )
+                  className="block h-full w-full bg-current"
+                  style={{ mask: art, WebkitMask: art }}
+                  data-testid="pedal-art"
+                  aria-hidden="true"
+                />
+              </>
+            ) : (
+              <span className="px-1 text-[11px] leading-tight font-black uppercase">{name}</span>
             )}
           </div>
-          <button
-            type="button"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggle();
-            }}
-            onKeyDown={(e) => {
-              if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
-            }}
-            aria-pressed={slot.enabled}
-            aria-label={
-              router
-                ? `${name} to ${slot.enabled ? 'next effect' : 'output'} — toggle`
-                : `${name} ${slot.enabled ? 'on' : 'off'} — toggle`
-            }
-            title={
-              router
-                ? slot.enabled
-                  ? 'Signal goes on to the next effect. Click to send it straight to the output'
-                  : 'Signal goes straight to the output; the effects after this are skipped. Click to send it to the next effect'
-                : footswitch
-                  ? `${slot.enabled ? 'On' : 'Off'}. On the pedal: ${footswitch.hint}`
-                  : slot.enabled
-                    ? 'On — click to bypass'
-                    : 'Bypassed — click to turn on'
-            }
-            className="mt-1 size-10 rounded-full border-4 border-zinc-300 bg-gradient-to-b from-zinc-200 to-zinc-500 shadow-md shadow-black/40 transition-transform duration-100 active:scale-95"
-          />
+          {/* Footswitch row; Line Selector's route or a SKIPPED tag sits left of the switch. */}
+          <div className="relative flex w-full justify-center">
+            {(router || skipped) && (
+              <span
+                className="absolute top-1/2 left-0 -translate-y-1/2 rounded bg-black/60 px-1 text-[9px] leading-4 font-bold tracking-wide text-white uppercase"
+                aria-hidden="true"
+              >
+                {router ? (slot.enabled ? 'Next' : 'Out') : 'Skipped'}
+              </span>
+            )}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle();
+              }}
+              onKeyDown={(e) => {
+                if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
+              }}
+              aria-pressed={slot.enabled}
+              aria-label={
+                router
+                  ? `${name} to ${slot.enabled ? 'next effect' : 'output'} — toggle`
+                  : `${name} ${slot.enabled ? 'on' : 'off'} — toggle`
+              }
+              title={
+                router
+                  ? slot.enabled
+                    ? 'Signal goes on to the next effect. Click to send it straight to the output'
+                    : 'Signal goes straight to the output; the effects after this are skipped. Click to send it to the next effect'
+                  : footswitch
+                    ? `${slot.enabled ? 'On' : 'Off'}. On the pedal: ${footswitch.hint}`
+                    : slot.enabled
+                      ? 'On — click to bypass'
+                      : 'Bypassed — click to turn on'
+              }
+              className="size-9 rounded-full border-4 border-zinc-300 bg-gradient-to-b from-zinc-200 to-zinc-500 shadow-md shadow-black/40 transition-transform duration-100 active:scale-95"
+            />
+          </div>
         </div>
       </div>
     </Tooltip>

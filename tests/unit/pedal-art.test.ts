@@ -9,11 +9,11 @@ describe('pedal art files', () => {
   const pngs = readdirSync(DIR).filter((f) => f.endsWith('.png'));
   const known = new Set([...MS70CDRP.effects.keys()].map(idHex));
 
-  it('are named after an effect id and are 512 × 256', () => {
+  it('are named after an effect id and are 640 × 360', () => {
     for (const f of pngs) {
       expect(known, f).toContain(f.slice(0, -4));
       const png = readFileSync(`${DIR}/${f}`);
-      expect([png.readUInt32BE(16), png.readUInt32BE(20)], f).toEqual([512, 256]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], f).toEqual([640, 360]);
     }
   });
 

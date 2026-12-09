@@ -118,8 +118,10 @@ describe('editor ↔ simulated pedal', () => {
   it('marks effects whose footswitch is special (hold, momentary, trigger, tap)', async () => {
     await connect(0);
     await act(() => editorStore.getState().replaceEffect(2, 0x08000110)); // Hold Delay
-    const badge = await screen.findByTestId('footswitch-badge');
-    expect(badge).toHaveTextContent(/hold/i);
+    expect(await screen.findByRole('button', { name: /Hold Delay on — toggle/ })).toHaveAttribute(
+      'title',
+      expect.stringMatching(/On the pedal:/),
+    );
     fireEvent.click(screen.getByTestId('pedal-2'));
     expect(screen.getByTestId('footswitch-role')).toHaveTextContent(/release it: the effect sound is held/i);
   });

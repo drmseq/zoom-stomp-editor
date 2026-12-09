@@ -110,11 +110,12 @@ blocks sending non-allowlisted messages to the pedal. Don't work around that; as
 
 ## Versioning
 
-SemVer in `package.json` (the footer shows it), changes in `CHANGELOG.md` (Keep a Changelog).
-Every change to the app that gets committed is released: bump the version (patch for fixes,
-minor for features), date the changelog entry and tag it in the same push. To release: move them under a new version
-heading, `npm version <x.y.z> --no-git-tag-version`, commit, then `git tag vX.Y.Z`.
-Major = breaks saved library/backup files or drops a pedal/firmware.
+SemVer in `package.json` (the footer shows it), changes in `CHANGELOG.md` (Keep a Changelog,
+without an Unreleased section). Every change to the app that gets committed is released in
+the same push: add a dated version section at the top of the changelog plus its compare link
+at the bottom, `npm version <x.y.z> --no-git-tag-version`, commit, `git tag -a vX.Y.Z`, push
+the commit and the tag. Patch = fixes, minor = features, major = breaks saved library/backup
+files or drops a pedal/firmware.
 
 ## Design system
 

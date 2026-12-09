@@ -6,7 +6,20 @@ All notable changes to Stomp Editor. The format follows
 (library, backups) or drop support for a pedal or firmware, **minor** for new features,
 **patch** for fixes.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-09
+
+### Added
+
+- Faceplate artwork for all 150 effects: each pedal on the board carries the effect's name
+  in its own lettering, with a motif for its sound, on a cream plate.
+
+### Changed
+
+- Pedals on the board are compact stompboxes, close to the proportions of Zoom's FX list
+  drawings: LED, knobs, faceplate and footswitch.
+- The footswitch badges (Hold, Tap tempo…) are gone from the pedals; the panel and the
+  footswitch's tooltip still explain special footswitches. Line Selector's route (Next /
+  Out) and the Skipped tag now sit beside the footswitch.
 
 ## [1.2.0] - 2026-12-09
 
@@ -71,7 +84,7 @@ First release. Tested on an MS-70CDR+ with firmware 1.00.
   browser.
 - Hosted on GitHub Pages.
 
-[Unreleased]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.2.0...HEAD
+[1.3.0]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/drmseq/zoom-stomp-editor/compare/v1.0.1...v1.1.0
